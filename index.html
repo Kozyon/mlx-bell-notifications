@@ -67,7 +67,10 @@ main{padding:20px 24px;min-width:0}
   display:flex;flex-direction:column;padding:16px 0;overflow:hidden}
 .d-head{display:flex;justify-content:space-between;align-items:center;padding:0 16px 12px;flex-shrink:0}
 .d-head h3{font-size:18px;line-height:28px;font-weight:500;margin:0}
-.clear{font:inherit;font-size:14px;line-height:20px;font-weight:500;color:var(--blue);background:none;border:none;padding:0;cursor:pointer}
+/* Clear all без акцентного цвета (решение 07-12): основной цвет текста, подчёркивание при наведении */
+.clear{font:inherit;font-size:14px;line-height:20px;font-weight:500;color:var(--text);background:none;border:none;padding:0;cursor:pointer;text-underline-offset:3px}
+.clear:not(:disabled):hover{text-decoration:underline}
+.clear:focus-visible{outline:2px solid #C9DBFC;outline-offset:2px;border-radius:4px}
 .clear:disabled{color:var(--clear-off);cursor:default}
 .d-body{overflow:auto;flex:1;min-height:0}
 .d-body::-webkit-scrollbar{width:12px}.d-body::-webkit-scrollbar-thumb{background:var(--scroll);border-radius:8px;border:4px solid #fff}
@@ -76,7 +79,8 @@ main{padding:20px 24px;min-width:0}
 .list{padding:0 16px}
 .row{position:relative;padding:12px 0 12px 8px;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:none}
-.row .dot{position:absolute;left:-2px;top:20px;width:5px;height:5px;border-radius:50%;background:var(--blue)}
+/* Точка непрочитанного увеличена с 5 до 8 px (решение 07-12), центр по строке заголовка */
+.row .dot{position:absolute;left:-5px;top:18px;width:8px;height:8px;border-radius:50%;background:var(--blue)}
 .row .hd{display:flex;justify-content:space-between;gap:8px}
 .row .title{font-weight:500;line-height:20px}
 .row time{font-size:12px;line-height:18px;font-weight:500;color:var(--time);white-space:nowrap;padding-top:1px}
@@ -209,7 +213,7 @@ const OLDER_OTH=[
 const STATES=[
   {g:"In Figma"},
   {id:"list",name:"List",sub:"Important / Other, CTA, X on every item",fig:1,h:"Open drawer with notifications",
-   li:["500 px, below the top bar, 16 px from the right edge, overlays the content, no scrim. Height hugs the content, up to the bottom of the window minus 16 px.","Rows are separated by a #F1EDED line; unread has a blue dot on the left. CTA is a light blue button.","Every notification has an X next to the time; it removes the notification. Figma shows a red Dismiss button next to the CTA — replaced by the X (decision 07-12). Details in “X and Clear all”.","Click a row to mark it read. The Figma texts fit in 2 lines, so nothing expands here — see “Collapsed / expanded”."],
+   li:["500 px, below the top bar, 16 px from the right edge, overlays the content, no scrim. Height hugs the content, up to the bottom of the window minus 16 px.","Rows are separated by a #F1EDED line; unread has an 8 px blue dot on the left (5 px in Figma). CTA is a light blue button. Clear all uses the main text colour, not the accent blue.","Every notification has an X next to the time; it removes the notification. Figma shows a red Dismiss button next to the CTA — replaced by the X (decision 07-12). Details in “X and Clear all”.","Click a row to mark it read. The Figma texts fit in 2 lines, so nothing expands here — see “Collapsed / expanded”."],
    src:"Figma 21115:191875, 24128:4479 · UI-4384 AC1–AC7"},
   {id:"toggle",name:"Open and close",sub:"bell, click outside, Esc",h:"Opening and closing the drawer",
    li:["Click on the bell opens the drawer on the right, below the top bar. Click on the bell again or anywhere outside the drawer closes it. The bell has a 2 px blue outline while the drawer is open, as in Figma.",
