@@ -176,6 +176,13 @@ main{padding:20px 24px;min-width:0}
 /* Градиент внизу прокрутки (Figma Rectangle 1658: 65 px, #FFF → прозрачный) */
 .fade{position:sticky;bottom:0;height:65px;margin-top:-65px;background:linear-gradient(to top,#fff,rgba(255,255,255,0));pointer-events:none;transition:opacity .15s}
 .d-body.at-end .fade{opacity:0}
+.imp-sec{display:flex;justify-content:space-between;align-items:center}
+.impmore.head{font:inherit;font-size:14px;line-height:20px;font-weight:500;color:var(--blue);background:none;border:none;padding:0;cursor:pointer}
+.impmore.head:hover{text-decoration:underline;text-underline-offset:3px}
+.impmore.rowbtn{display:flex;width:100%;justify-content:center;align-items:center;gap:4px;border:none;background:none;font:inherit;font-weight:500;color:var(--section);padding:10px 0;cursor:pointer}
+.impmore.rowbtn:hover{color:var(--text);background:#FAF9F9}
+.impmore-wrap{padding:8px 0 4px}
+.impmore-wrap .b{width:100%;justify-content:center}
 /* ТЕСТ: две прокрутки (Figma 16980:26521). Каждая группа — своё окно; если обе не влезают, каждая берёт половину высоты,
    если одна короче половины — вторая забирает остаток */
 .d-body{display:flex;flex-direction:column}
@@ -263,7 +270,17 @@ const TYPES={
 };
 const REG=new Map(); let seq=0;
 const mk=(k,u,t,p,time)=>{const n={id:"n"+(seq++),k,u,t,p,time};REG.set(n.id,n);return n};
-const PAGE=10;
+const PAGE=10, TOP=3;
+/* ТЕСТ: кнопка «показать все важные», три варианта */
+let showAllImp=false, impVar="btn";
+function impMore(hidden){
+  const lbl=showAllImp?"Show less":(impVar==="head"?`Show all (${TOP+hidden})`:`Show ${hidden} more important`);
+  const ic=`<span class="ms" style="font-size:18px;width:18px;transform:rotate(${showAllImp?180:0}deg)">expand_more</span>`;
+  if(impVar==="head") return `<button class="impmore head">${lbl}</button>`;
+  if(impVar==="row") return `<button class="impmore rowbtn">${lbl}${ic}</button>`;
+  return `<div class="impmore-wrap"><button class="b blue impmore">${lbl}</button></div>`;
+}
+
 /* Тексты: из Figma, где есть (Plan expired, mobile minutes, proxy traffic, Saved card); остальные — образец по переменным типа, не утверждённый копирайт */
 function seed(){
   REG.clear();
@@ -428,9 +445,11 @@ function firstPage(){
   return live.slice(0,PAGE);
 }
 function groups({imp,oth,tail="",dis=false}={}){
-  if(!imp){const L=firstPage(); imp=L.filter(n=>TYPES[n.k].g==="I"); oth=L.filter(n=>TYPES[n.k].g==="O");}
+  let more="";
+  if(!imp){const L=firstPage(), all=L.filter(n=>TYPES[n.k].g==="I"), top=showAllImp?all:all.slice(0,TOP); imp=top; oth=L.filter(n=>!top.includes(n));
+    const hidden=all.length-TOP; if(hidden>0) more=impMore(hidden);}
   const hid=a=>a.length?'':' style="display:none" data-hidden="1"';
-  return `<div class="pane imp"><div class="sec"${hid(imp)}>Important</div><div class="list">${imp.map((n,i)=>row(n,i,dis)).join("")}</div><div class="fade"></div></div>
+  return `<div class="pane imp"><div class="sec"${hid(imp)}>Important</div><div class="list">${imp.map((n,i)=>row(n,i,dis)).join("")}${more}</div><div class="fade"></div></div>
    <div class="pane oth"><div class="sec other${imp.length?'':' first'}"${hid(oth)}>Other</div><div class="list">${oth.map((n,i)=>row(n,"o"+i,dis)).join("")}${tail}</div><div class="fade"></div></div>`;
 }
 const skel=()=>`<div class="sec">Important</div><div class="list">${[0,1,2].map(()=>`<div class="skrow"><div class="sk" style="width:48%"></div><div class="sk" style="width:84%"></div><div class="sk" style="width:62%"></div></div>`).join("")}</div>`;
@@ -566,6 +585,7 @@ function incoming(){
   }
   const lists=body.querySelectorAll(".list"), list=TYPES[n.k].g==="I"?lists[0]:lists[1];
   list.insertAdjacentHTML("afterbegin",row(n,"n"+arrivals,false));
+  const imps=lists[0].querySelectorAll(".row"); if(!showAllImp&&imps.length>TOP) lists[1].insertAdjacentElement("afterbegin",imps[imps.length-1]);
   const r=list.firstElementChild; if(drawerOpen) r.classList.add("arrive");
   afterChange(); markCollapsible(); refreshDot(); updateFade();
 }
@@ -582,7 +602,7 @@ function loadMore(force){
     loading=false;
     const f=body.querySelector(".foot"); if(f) f.remove();
     const next=ws().items.filter(n=>!n.del&&!n.shown).slice(0,PAGE);
-    next.forEach(n=>{n.shown=true;(TYPES[n.k].g==="I"?lists[0]:lists[1]).insertAdjacentHTML("beforeend",row(n,"m"+n.id,false))});
+    next.forEach(n=>{n.shown=true;lists[1].insertAdjacentHTML("beforeend",row(n,"m"+n.id,false))});
     afterChange(); markCollapsible(); updateFade();
   },700);
 }
@@ -724,6 +744,7 @@ function initApp(){
     if(!e.target.closest(".drawer")){ if(drawerOpen) setDrawer(false); return; }
     const c=e.target.closest(".clear"); if(c){ if(!c.disabled) clearAll(); return; }
     if(e.target.closest(".retry")){ loadMore(true); return; }
+    if(e.target.closest(".impmore")){ showAllImp=!showAllImp; const b=$("#app .d-body"); b.innerHTML=groups()+'<div class="fade"></div>'; observePanes(); afterChange(); markCollapsible(); updateFade(); return; }
     const r=e.target.closest(".row"); if(!r) return;
     const x=e.target.closest(".x"); if(x){ if(!x.disabled) removeRow(r); return; }
     const b=e.target.closest(".b");

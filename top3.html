@@ -228,7 +228,7 @@ main{padding:20px 24px;min-width:0}
       <label>CTA when collapsed <select id="cta"><option value="always">shown</option><option value="expanded">only after expand</option></select></label>
       <button class="tbtn" id="incoming">New notification arrives</button>
       <button class="tbtn" id="replay">Replay animation</button>
-      <label>“Show all important” <select id="impvar"><option value="head">A: link next to Important</option><option value="row">B: row under the 3</option><option value="btn">C: button under the 3</option></select></label>
+      <label>“Show all important” <select id="impvar"><option value="head">A: link next to Important</option><option value="row">B: row under the 3</option><option value="btn" selected>C: button under the 3 (chosen)</option></select></label>
       <label>Workspace <b id="wsinfo" style="color:var(--text);font-weight:500"></b></label>
     </div>
     <div class="note" id="note"></div>
@@ -262,7 +262,7 @@ const REG=new Map(); let seq=0;
 const mk=(k,u,t,p,time)=>{const n={id:"n"+(seq++),k,u,t,p,time};REG.set(n.id,n);return n};
 const PAGE=10, TOP=3;
 /* ТЕСТ: кнопка «показать все важные», три варианта */
-let showAllImp=false, impVar="head";
+let showAllImp=false, impVar="btn";
 function impMore(hidden){
   const lbl=showAllImp?"Show less":(impVar==="head"?`Show all (${TOP+hidden})`:`Show ${hidden} more important`);
   const ic=`<span class="ms" style="font-size:18px;width:18px;transform:rotate(${showAllImp?180:0}deg)">expand_more</span>`;
@@ -534,7 +534,7 @@ function incoming(){
   const lists=body.querySelectorAll(".list"), list=TYPES[n.k].g==="I"?lists[0]:lists[1];
   list.insertAdjacentHTML("afterbegin",row(n,"n"+arrivals,false));
   /* ТЕСТ: четвёртое важное уходит наверх Other */
-  const imps=lists[0].querySelectorAll(".row"); if(imps.length>TOP) lists[1].insertAdjacentElement("afterbegin",imps[imps.length-1]);
+  const imps=lists[0].querySelectorAll(".row"); if(!showAllImp&&imps.length>TOP) lists[1].insertAdjacentElement("afterbegin",imps[imps.length-1]);
   const r=list.firstElementChild; if(drawerOpen) r.classList.add("arrive");
   afterChange(); markCollapsible(); refreshDot(); updateFade();
 }

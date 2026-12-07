@@ -176,6 +176,13 @@ main{padding:20px 24px;min-width:0}
 /* Градиент внизу прокрутки (Figma Rectangle 1658: 65 px, #FFF → прозрачный) */
 .fade{position:sticky;bottom:0;height:65px;margin-top:-65px;background:linear-gradient(to top,#fff,rgba(255,255,255,0));pointer-events:none;transition:opacity .15s}
 .d-body.at-end .fade{opacity:0}
+.imp-sec{display:flex;justify-content:space-between;align-items:center}
+.impmore.head{font:inherit;font-size:14px;line-height:20px;font-weight:500;color:var(--blue);background:none;border:none;padding:0;cursor:pointer}
+.impmore.head:hover{text-decoration:underline;text-underline-offset:3px}
+.impmore.rowbtn{display:flex;width:100%;justify-content:center;align-items:center;gap:4px;border:none;background:none;font:inherit;font-weight:500;color:var(--section);padding:10px 0;cursor:pointer}
+.impmore.rowbtn:hover{color:var(--text);background:#FAF9F9}
+.impmore-wrap{padding:8px 0 4px}
+.impmore-wrap .b{width:100%;justify-content:center}
 .row.arrive{animation:arrive .32s cubic-bezier(.2,.7,.3,1)}
 @keyframes arrive{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.drawer,.drawer:not(.open),.row.arrive{transition:none!important;animation:none!important}}
@@ -252,7 +259,16 @@ const TYPES={
 };
 const REG=new Map(); let seq=0;
 const mk=(k,u,t,p,time)=>{const n={id:"n"+(seq++),k,u,t,p,time};REG.set(n.id,n);return n};
-const PAGE=10;
+const PAGE=10, TOP=3;
+/* ТЕСТ: кнопка «показать все важные», три варианта */
+let showAllImp=false, impVar="btn";
+function impMore(hidden){
+  const lbl=showAllImp?"Show less":(impVar==="head"?`Show all (${TOP+hidden})`:`Show ${hidden} more important`);
+  const ic=`<span class="ms" style="font-size:18px;width:18px;transform:rotate(${showAllImp?180:0}deg)">expand_more</span>`;
+  if(impVar==="head") return `<button class="impmore head">${lbl}</button>`;
+  if(impVar==="row") return `<button class="impmore rowbtn">${lbl}${ic}</button>`;
+  return `<div class="impmore-wrap"><button class="b blue impmore">${lbl}</button></div>`;
+}
 /* Тексты: из Figma, где есть (Plan expired, mobile minutes, proxy traffic, Saved card); остальные — образец по переменным типа, не утверждённый копирайт */
 function seed(){
   REG.clear();
@@ -304,7 +320,9 @@ seed();
 const STATES=[
   {g:"In Figma"},
   {id:"list",name:"List",sub:"Important / Other, CTA, X on every item",fig:1,h:"Open drawer with notifications",
-   li:["Top bar as in Figma Header 16980:22822: the bell sits between Feedback and the avatar. The avatar with the arrow is the workspace switcher (in code: .workspace-switcher in header.component), so the bell is right next to it, as UI-4383 AC1 asks.",
+   li:["Decision 07-12: Important shows only the 3 newest important notifications; older important ones go to Other in time order, together with the Other types. One scroll for the whole list. Removing one of the 3 does not pull an older one back up. A new important notification goes to the top of Important and pushes the 3rd one to the top of Other",
+     "Under the 3 a light blue full-width button “Show N more important” (CTA style). Click shows all important in Important (they leave Other); the button becomes “Show less”. Shown only when there are more than 3",
+     "Top bar as in Figma Header 16980:22822: the bell sits between Feedback and the avatar. The avatar with the arrow is the workspace switcher (in code: .workspace-switcher in header.component), so the bell is right next to it, as UI-4383 AC1 asks.",
      "Types, CTAs and groups follow CORE-3840: everything is Important, only “Your permissions changed” (MEMBER_PERMISSIONS_CHANGED) is Other. A type without a CTA in CORE-3840 (Plan renewed, Plan upgraded) has no button. Texts come from Figma where they exist, the rest are sample copy built from the type variables.",
      "First page is 10 notifications (ADR 6); 2 more load when you scroll to the end. One of them is unread, so the bell keeps its dot even when all 10 visible items are read: the dot follows unread_count, not the loaded rows.",
      "500 px, below the top bar, 16 px from the right edge, overlays the content, no scrim. Height hugs the content, up to the bottom of the window minus 16 px.","Rows are separated by a #F1EDED line; unread has a 6 px blue dot on the left (5 px in Figma). CTA is a light blue button. Clear all uses the main text colour, not the accent blue. A read notification has its title and text at 65% opacity.","Every notification has an X next to the time; it removes the notification. Figma shows a red Dismiss button next to the CTA — replaced by the X (decision 07-12). Details in “X and Clear all”.","Click a row to mark it read. The Figma texts fit in 2 lines, so nothing expands here — see “Collapsed / expanded”."],
@@ -399,9 +417,13 @@ function firstPage(){
   return live.slice(0,PAGE);
 }
 function groups({imp,oth,tail="",dis=false}={}){
-  if(!imp){const L=firstPage(); imp=L.filter(n=>TYPES[n.k].g==="I"); oth=L.filter(n=>TYPES[n.k].g==="O");}
+  /* ТЕСТ: в Important только 3 самых новых важных, остальные важные уходят в Other по времени */
+  let more="";
+  if(!imp){const L=firstPage(), all=L.filter(n=>TYPES[n.k].g==="I"), top=showAllImp?all:all.slice(0,TOP); imp=top; oth=L.filter(n=>!top.includes(n));
+    const hidden=all.length-TOP; if(hidden>0) more=impMore(hidden);}
   const hid=a=>a.length?'':' style="display:none" data-hidden="1"';
-  return `<div class="sec"${hid(imp)}>Important</div><div class="list">${imp.map((n,i)=>row(n,i,dis)).join("")}</div>
+  const headBtn=impVar==="head"?more:"", footBtn=impVar!=="head"?more:"";
+  return `<div class="sec imp-sec"${hid(imp)}><span>Important</span>${headBtn}</div><div class="list">${imp.map((n,i)=>row(n,i,dis)).join("")}${footBtn}</div>
    <div class="sec other${imp.length?'':' first'}"${hid(oth)}>Other</div><div class="list">${oth.map((n,i)=>row(n,"o"+i,dis)).join("")}${tail}</div>`;
 }
 const skel=()=>`<div class="sec">Important</div><div class="list">${[0,1,2].map(()=>`<div class="skrow"><div class="sk" style="width:48%"></div><div class="sk" style="width:84%"></div><div class="sk" style="width:62%"></div></div>`).join("")}</div>`;
@@ -510,6 +532,8 @@ function incoming(){
   }
   const lists=body.querySelectorAll(".list"), list=TYPES[n.k].g==="I"?lists[0]:lists[1];
   list.insertAdjacentHTML("afterbegin",row(n,"n"+arrivals,false));
+  /* ТЕСТ: четвёртое важное уходит наверх Other */
+  const imps=lists[0].querySelectorAll(".row"); if(!showAllImp&&imps.length>TOP) lists[1].insertAdjacentElement("afterbegin",imps[imps.length-1]);
   const r=list.firstElementChild; if(drawerOpen) r.classList.add("arrive");
   afterChange(); markCollapsible(); refreshDot(); updateFade();
 }
@@ -526,7 +550,7 @@ function loadMore(force){
     loading=false;
     const f=body.querySelector(".foot"); if(f) f.remove();
     const next=ws().items.filter(n=>!n.del&&!n.shown).slice(0,PAGE);
-    next.forEach(n=>{n.shown=true;(TYPES[n.k].g==="I"?lists[0]:lists[1]).insertAdjacentHTML("beforeend",row(n,"m"+n.id,false))});
+    next.forEach(n=>{n.shown=true;lists[1].insertAdjacentHTML("beforeend",row(n,"m"+n.id,false))}); /* ТЕСТ: старые — всегда в Other */
     afterChange(); markCollapsible(); updateFade();
   },700);
 }
@@ -668,6 +692,7 @@ function initApp(){
     if(!e.target.closest(".drawer")){ if(drawerOpen) setDrawer(false); return; }
     const c=e.target.closest(".clear"); if(c){ if(!c.disabled) clearAll(); return; }
     if(e.target.closest(".retry")){ loadMore(true); return; }
+    if(e.target.closest(".impmore")){ showAllImp=!showAllImp; const b=$("#app .d-body"); b.innerHTML=groups()+'<div class="fade"></div>'; afterChange(); markCollapsible(); updateFade(); return; }
     const r=e.target.closest(".row"); if(!r) return;
     const x=e.target.closest(".x"); if(x){ if(!x.disabled) removeRow(r); return; }
     const b=e.target.closest(".b");
