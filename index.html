@@ -93,15 +93,13 @@ main{padding:20px 24px;min-width:0}
 .mode-exp .row.collapsible:not(.open) .acts{display:none}
 .mode-exp .row.collapsible.open .acts{animation:fade .22s ease}
 @keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-/* Удаление (proposal): X у уведомлений без Dismiss, схлопывание строки, Clear all */
+/* Удаление: X у каждого уведомления (решение 07-12: без кнопки Dismiss), схлопывание строки, Clear all */
 .x{width:20px;height:20px;border:none;background:none;padding:0;cursor:pointer;display:grid;place-items:center;color:var(--section);border-radius:4px;position:relative}
 .x:hover{background:var(--line);color:var(--text)}
 .x:focus-visible,.chev:focus-visible{outline:2px solid #C9DBFC;outline-offset:1px}
 /* Tooltip из UI KIT 19855:1532: #424141, r6, 4/6, 14/20 Medium белый */
 .x[data-tip]:hover::after{content:attr(data-tip);position:absolute;top:50%;right:calc(100% + 6px);transform:translateY(-50%);background:#424141;color:#fff;font-size:14px;line-height:20px;font-weight:500;padding:4px 6px;border-radius:6px;white-space:nowrap;pointer-events:none;z-index:5;backdrop-filter:blur(8px)}
 .x:disabled{opacity:.4;cursor:default}
-.row.has-cta .x{display:none}
-.mode-exp .row.has-cta.collapsible:not(.open) .x{display:grid}
 .row.removing{overflow:hidden;transition:height .2s ease,opacity .2s ease,padding .2s ease}
 /* Переход к пустому drawer: строки уходят каскадом, высота плавно сжимается, empty state проявляется */
 .d-body.clearing .row,.d-body.clearing .sec,.d-body.clearing .foot{transition:opacity .22s ease,transform .22s ease;opacity:0;transform:translateX(12px)}
@@ -116,8 +114,6 @@ main{padding:20px 24px;min-width:0}
 .b{height:36px;padding:8px 12px;border-radius:6px;border:none;font:inherit;font-weight:500;line-height:20px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .b.blue{background:var(--blue-bg);color:var(--blue)}
 .b.blue:not(:disabled):hover{background:#DBE9FF}
-.b.red{background:var(--red-bg);color:var(--red)}
-.b.red:not(:disabled):hover{background:#FECDCA} /* красного варианта в UI KIT нет: hover — proposal */
 .b:focus-visible{outline:2px solid #C9DBFC;outline-offset:2px}
 .b:disabled{background:var(--line);color:var(--clear-off);cursor:default}
 .row.gone{display:none}
@@ -142,7 +138,7 @@ main{padding:20px 24px;min-width:0}
 .center .msg{font-size:16px;line-height:24px;font-weight:500;color:var(--section)}
 .center .hint{font-size:14px;line-height:20px;color:var(--time);margin-top:-8px}
 
-/* Баннер внутри drawer: палитра кнопки Dismiss */
+/* Баннер внутри drawer: UI KIT Snackbar + alert */
 .banner{margin:0 16px 8px;padding:8px 16px 8px 6px;border-radius:8px;background:var(--alert);color:#fff;display:flex;gap:8px;align-items:stretch;line-height:20px;flex-shrink:0}
 .banner .st{width:4px;border-radius:100px;flex-shrink:0;background:var(--st-fail)}
 .banner.warn .st{background:var(--st-warn)}
@@ -212,8 +208,8 @@ const OLDER_OTH=[
 
 const STATES=[
   {g:"In Figma"},
-  {id:"list",name:"List",sub:"Important / Other, CTA + Dismiss, X on the rest",fig:1,h:"Open drawer with notifications",
-   li:["500 px, below the top bar, 16 px from the right edge, overlays the content, no scrim. Height hugs the content, up to the bottom of the window minus 16 px.","Rows are separated by a #F1EDED line; unread has a blue dot on the left. CTA is a light blue button, Dismiss is a light red one.","Dismiss sits next to the CTA. Items without a CTA get an X next to the time instead — the X is a proposal, it is not in Figma yet. Details in “Dismiss, X and Clear all”.","Click a row to mark it read. The Figma texts fit in 2 lines, so nothing expands here — see “Collapsed / expanded”."],
+  {id:"list",name:"List",sub:"Important / Other, CTA, X on every item",fig:1,h:"Open drawer with notifications",
+   li:["500 px, below the top bar, 16 px from the right edge, overlays the content, no scrim. Height hugs the content, up to the bottom of the window minus 16 px.","Rows are separated by a #F1EDED line; unread has a blue dot on the left. CTA is a light blue button.","Every notification has an X next to the time; it removes the notification. Figma shows a red Dismiss button next to the CTA — replaced by the X (decision 07-12). Details in “X and Clear all”.","Click a row to mark it read. The Figma texts fit in 2 lines, so nothing expands here — see “Collapsed / expanded”."],
    src:"Figma 21115:191875, 24128:4479 · UI-4384 AC1–AC7"},
   {id:"toggle",name:"Open and close",sub:"bell, click outside, Esc",h:"Opening and closing the drawer",
    li:["Click on the bell opens the drawer on the right, below the top bar. Click on the bell again or anywhere outside the drawer closes it. The bell has a 2 px blue outline while the drawer is open, as in Figma.",
@@ -228,7 +224,7 @@ const STATES=[
    li:["Collapsed: title, time and the text clipped to 2 lines with an ellipsis. A chevron next to the time shows the item has more text. Only items whose text does not fit in 2 lines get it.",
      "A click on the item or the chevron expands it and marks it read: the blue dot goes out. A second click collapses it. One item is open at a time; closing the drawer collapses everything.",
      "A short item has nothing to expand: a click only marks it read. A CTA click also marks it read. Hover does not.",
-     "Use “CTA when collapsed” in the toolbar to compare: CTA always visible, or CTA only after expand. Dismiss removes the row.",
+     "Use “CTA when collapsed” in the toolbar to compare: CTA always visible, or CTA only after expand. The X removes the row.",
      "Keyboard: Tab to the item, Enter or Space expands it. Long texts are placeholders for layout, not approved copy; the last item is German to check long localized strings."],
    src:"UI-4384 AC2, AC3, edge1 · FR 8 (read on expand or CTA) · UI-4386"},
   {id:"empty",name:"Empty",sub:"No recent notifications",fig:1,h:"Empty state",
@@ -248,18 +244,18 @@ const STATES=[
   {id:"poll",name:"Poll failed",sub:"nothing changes",h:"Background poll returned 5xx / 429 / timeout",
    li:["The drawer does not change: last list and last state of the bell dot. Next try is the regular poll in one minute."],src:"ADR 6 · UI-4970"},
   {id:"offline",name:"Offline, cached",sub:"banner at the top of the drawer",h:"No network, list already loaded",
-   li:["Below the drawer title: a UI KIT alert (Warning) with a spinner: “No internet connection. Showing saved notifications.” The list stays; CTA and Dismiss are disabled.","When the network is back, the banner disappears and a request is sent at once."],src:"UI-3319 (reconnect copy) · proposal"},
+   li:["Below the drawer title: a UI KIT alert (Warning) with a spinner: “No internet connection. Showing saved notifications.” The list stays; CTA and X are disabled.","When the network is back, the banner disappears and a request is sent at once."],src:"UI-3319 (reconnect copy) · proposal"},
   {id:"offlineEmpty",name:"Offline, no cache",sub:"centered in the drawer",h:"No network before the first load",
    li:["Centered block like the empty state: “No internet connection” and the hint “Trying to reconnect…”. Clear all is disabled."],src:"UI-3319 · proposal"},
   {g:"Actions — proposal"},
-  {id:"removal",name:"Dismiss, X and Clear all",sub:"remove one or everything",h:"Removing notifications",
-   li:["One remove control per notification. With a CTA — Dismiss next to it. Without a CTA — X next to the time. Both do the same: DELETE /notification-center/{id}, the CTA is not run.",
+  {id:"removal",name:"X and Clear all",sub:"remove one or everything",h:"Removing notifications",
+   li:["Every notification has one remove control: the X next to the time, with or without a CTA. There is no Dismiss button. The X calls DELETE /notification-center/{id}; the CTA is not run.",
      "The row collapses and the rows below move up. If a group becomes empty, its title hides; if both are empty — “No recent notifications”, Clear all is disabled. The red dot on the bell is recalculated; removing an unread item also removes it from the count.",
-     "Clicking X or Dismiss does not expand the item and does not mark it read first. Keyboard focus moves to the next item.",
+     "Clicking the X does not expand the item and does not mark it read first. Keyboard focus moves to the next item.",
      "Clear all: one click, no confirmation, no undo (the API has no restore). Removes both groups, including Important and the items not loaded yet — DELETE /notification-center clears the whole workspace. Rows fade out, the empty state appears, the bell dot goes out.",
-     "A notification that arrives during Clear all stays and shows up with the next poll. Failure of any removal: the rows come back and a banner appears — see “Dismiss / Clear all failed”."],
+     "A notification that arrives during Clear all stays and shows up with the next poll. Failure of any removal: the rows come back and a banner appears — see “X / Clear all failed”."],
    src:"UI-4384 AC4, AC5, AC6 · CORE-3847 · CORE-3294 edge · decision 02-12 (no confirmation)"},
-  {id:"remove",name:"Dismiss / Clear all failed",sub:"rollback + banner in the drawer",h:"Dismiss, mark read or Clear all failed",
+  {id:"remove",name:"X / Clear all failed",sub:"rollback + banner in the drawer",h:"Remove, mark read or Clear all failed",
    li:["The row disappears at once. If the request fails, it comes back to its place with a short red highlight, and a UI KIT alert (Fail) “Something went wrong. Try again in a moment.” appears below the drawer title.","404 counts as success: the notification was already removed or read on another device."],src:"UI-4782 · CORE-3846/3847"},
   {id:"rate",name:"429 on an action",sub:"rate-limit banner in the drawer",h:"Rate limit on a user action",
    li:["Rollback as with an error, UI KIT alert (Warning) in the drawer: “Too many requests. Try again in a few minutes.” Copy from Global Error Mapping.","429 on the poll is never shown."],src:"CORE-3849 · BRD Global Error Mapping"},
@@ -276,10 +272,10 @@ let ctaMode="always";
 
 function row(n,i,dis){
   const d=dis?'disabled':'';
-  /* Правило: у уведомления с CTA удаление — Dismiss рядом с CTA, у остальных — X в шапке */
-  return `<div class="row${n.cta?' has-cta':''}" data-i="${i}" tabindex="0">${n.u?'<span class="dot"></span>':''}
-   <div class="hd"><span class="title">${n.t}</span><span class="meta"><time>${n.time}</time><button class="chev" aria-expanded="false" aria-label="Expand" tabindex="-1" hidden>${chevSvg}</button><button class="x" aria-label="Dismiss notification" data-tip="Dismiss" ${d}>${xSvg}</button></span></div>
-   <p class="clamp">${n.p}</p>${n.cta?`<div class="acts"><button class="b blue" ${d}>${n.cta}</button><button class="b red" ${d}>Dismiss</button></div>`:''}</div>`;
+  /* Удаление — X в шапке у каждого уведомления, кнопки Dismiss нет */
+  return `<div class="row" data-i="${i}" tabindex="0">${n.u?'<span class="dot"></span>':''}
+   <div class="hd"><span class="title">${n.t}</span><span class="meta"><time>${n.time}</time><button class="chev" aria-expanded="false" aria-label="Expand" tabindex="-1" hidden>${chevSvg}</button><button class="x" aria-label="Remove notification" data-tip="Remove" ${d}>${xSvg}</button></span></div>
+   <p class="clamp">${n.p}</p>${n.cta?`<div class="acts"><button class="b blue" ${d}>${n.cta}</button></div>`:''}</div>`;
 }
 function groups({imp=IMP,oth=OTH,tail="",dis=false}={}){
   return `<div class="sec">Important</div><div class="list">${imp.map((n,i)=>row(n,i,dis)).join("")}</div>
@@ -393,7 +389,7 @@ function activate(r){
     if(open) markRead(r);
   } else markRead(r);
 }
-/* Dismiss / X: строка схлопывается, соседние подъезжают; пустая секция прячет заголовок; пусто везде — empty state */
+/* X: строка схлопывается, соседние подъезжают; пустая секция прячет заголовок; пусто везде — empty state */
 function removeRow(r){
   if(r.classList.contains("removing")) return;
   const next=r.nextElementSibling&&r.nextElementSibling.classList.contains("row")?r.nextElementSibling:null;
@@ -456,7 +452,7 @@ function initApp(){
     const x=e.target.closest(".x"); if(x){ if(!x.disabled) removeRow(r); return; }
     const b=e.target.closest(".b");
     if(b){ if(b.disabled) return;
-      if(b.classList.contains("red")) removeRow(r); else markRead(r);
+      markRead(r);
       return; }
     activate(r);
   });
