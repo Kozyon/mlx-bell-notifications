@@ -273,14 +273,29 @@ const mk=(k,u,t,p,time)=>{const n={id:"n"+(seq++),k,u,t,p,time};REG.set(n.id,n);
 const PAGE=10, TOP=3;
 /* ТЕСТ: кнопка «показать все важные», три варианта */
 let showAllImp=false, impVar="btn";
-function impMore(hidden){
-  const lbl=showAllImp?"Show less":(impVar==="head"?`Show all (${TOP+hidden})`:`Show ${hidden} more important`);
+function impMore(hidden,total){
+  const lbl=showAllImp?"Show less":(impVar==="head"?`Show all (${total})`:`Show ${hidden} more important`);
   const ic=`<span class="ms" style="font-size:18px;width:18px;transform:rotate(${showAllImp?180:0}deg)">expand_more</span>`;
   if(impVar==="head") return `<button class="impmore head">${lbl}</button>`;
   if(impVar==="row") return `<button class="impmore rowbtn">${lbl}${ic}</button>`;
   return `<div class="impmore-wrap"><button class="b blue impmore">${lbl}</button></div>`;
 }
 
+/* Счётчик «Show N more important» пересчитывается после каждого изменения списка: удаление, новое уведомление, догрузка.
+   N — важные, которые сейчас лежат в Other. Если в Important не осталось ни одного уведомления, кнопка пропадает вместе с группой */
+function syncImpMore(){
+  const body=document.querySelector("#app .d-body"); if(!body) return;
+  const lists=body.querySelectorAll(".list"); if(lists.length<2) return;
+  const isImp=r=>{const n=itemOf(r);return n&&TYPES[n.k].g==="I"};
+  const live=l=>[...l.querySelectorAll(".row:not(.removing)")].filter(isImp).length;
+  const inImp=live(lists[0]), hidden=live(lists[1]);
+  body.querySelectorAll(".impmore-wrap, .impmore").forEach(b=>b.remove());
+  if(!inImp) return;
+  if(showAllImp?inImp<=TOP:!hidden) return;
+  const html=impMore(hidden,inImp+hidden);
+  if(impVar==="head"){ const s=body.querySelector(".sec.imp-sec"); if(s) s.insertAdjacentHTML("beforeend",html); }
+  else lists[0].insertAdjacentHTML("beforeend",html);
+}
 /* Тексты: из Figma, где есть (Plan expired, mobile minutes, proxy traffic, Saved card); остальные — образец по переменным типа, не утверждённый копирайт */
 function seed(){
   REG.clear();
@@ -447,7 +462,7 @@ function firstPage(){
 function groups({imp,oth,tail="",dis=false}={}){
   let more="";
   if(!imp){const L=firstPage(), all=L.filter(n=>TYPES[n.k].g==="I"), top=showAllImp?all:all.slice(0,TOP); imp=top; oth=L.filter(n=>!top.includes(n));
-    const hidden=all.length-TOP; if(hidden>0) more=impMore(hidden);}
+    const hidden=all.length-TOP; if(hidden>0) more=impMore(hidden,all.length);}
   const hid=a=>a.length?'':' style="display:none" data-hidden="1"';
   return `<div class="pane imp"><div class="sec"${hid(imp)}>Important</div><div class="list">${imp.map((n,i)=>row(n,i,dis)).join("")}${more}</div><div class="fade"></div></div>
    <div class="pane oth"><div class="sec other${imp.length?'':' first'}"${hid(oth)}>Other</div><div class="list">${oth.map((n,i)=>row(n,"o"+i,dis)).join("")}${tail}</div><div class="fade"></div></div>`;
@@ -671,7 +686,7 @@ function removeRow(r){
     return;
   }
   const fade=reduced()?0:180, collapse=reduced()?0:210;
-  r.classList.add("removing"); Object.assign(r.style,{opacity:"0",transform:"translateX(12px)"});
+  r.classList.add("removing"); Object.assign(r.style,{opacity:"0",transform:"translateX(12px)"}); syncImpMore();
   /* Последняя строка группы: заголовок группы уходит вместе с ней, без скачка после */
   const list=r.closest(".list"), sec=list&&list.previousElementSibling&&list.previousElementSibling.classList.contains("sec")?list.previousElementSibling:null;
   const groupEmpties=sec&&!list.querySelector(".row:not(.removing)");
@@ -691,6 +706,7 @@ function removeRow(r){
   },fade);
 }
 function afterChange(){
+  syncImpMore();
   document.querySelectorAll("#app .list").forEach(l=>{const s=l.previousElementSibling; if(!s||!s.classList.contains("sec")) return;
     if(l.querySelector(".row")){ if(s.dataset.hidden){ s.removeAttribute("style"); s.classList.remove("leaving","collapsing"); delete s.dataset.hidden; } }
     else if(!s.dataset.hidden){ s.style.display="none"; s.dataset.hidden="1"; }
