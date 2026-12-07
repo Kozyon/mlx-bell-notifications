@@ -119,8 +119,8 @@ main{padding:20px 24px;min-width:0}
 /* Прочитанное уведомление: текст слегка приглушён (решение 07-12), CTA и X без изменений */
 .row .title,.row p{transition:opacity .25s ease}
 .row.read .title,.row.read p{opacity:.65}
-/* Точка непрочитанного увеличена с 5 до 8 px (решение 07-12), центр по строке заголовка */
-.row .dot{position:absolute;left:-5px;top:18px;width:8px;height:8px;border-radius:50%;background:var(--blue)}
+/* Точка непрочитанного 6 px (решение 07-12: 8 px показалось крупно; в Figma 5 px), центр по строке заголовка */
+.row .dot{position:absolute;left:-4px;top:19px;width:6px;height:6px;border-radius:50%;background:var(--blue)}
 .row .hd{display:flex;justify-content:space-between;gap:8px}
 .row .title{font-weight:500;line-height:20px}
 .row time{font-size:12px;line-height:18px;font-weight:500;color:var(--time);white-space:nowrap;padding-top:1px}
@@ -306,7 +306,7 @@ const STATES=[
    li:["Top bar as in Figma Header 16980:22822: the bell sits between Feedback and the avatar. The avatar with the arrow is the workspace switcher (in code: .workspace-switcher in header.component), so the bell is right next to it, as UI-4383 AC1 asks.",
      "Types, CTAs and groups follow CORE-3840: everything is Important, only “Your permissions changed” (MEMBER_PERMISSIONS_CHANGED) is Other. A type without a CTA in CORE-3840 (Plan renewed, Plan upgraded) has no button. Texts come from Figma where they exist, the rest are sample copy built from the type variables.",
      "First page is 10 notifications (ADR 6); 2 more load when you scroll to the end. One of them is unread, so the bell keeps its dot even when all 10 visible items are read: the dot follows unread_count, not the loaded rows.",
-     "500 px, below the top bar, 16 px from the right edge, overlays the content, no scrim. Height hugs the content, up to the bottom of the window minus 16 px.","Rows are separated by a #F1EDED line; unread has an 8 px blue dot on the left (5 px in Figma). CTA is a light blue button. Clear all uses the main text colour, not the accent blue. A read notification has its title and text at 65% opacity.","Every notification has an X next to the time; it removes the notification. Figma shows a red Dismiss button next to the CTA — replaced by the X (decision 07-12). Details in “X and Clear all”.","Click a row to mark it read. The Figma texts fit in 2 lines, so nothing expands here — see “Collapsed / expanded”."],
+     "500 px, below the top bar, 16 px from the right edge, overlays the content, no scrim. Height hugs the content, up to the bottom of the window minus 16 px.","Rows are separated by a #F1EDED line; unread has a 6 px blue dot on the left (5 px in Figma). CTA is a light blue button. Clear all uses the main text colour, not the accent blue. A read notification has its title and text at 65% opacity.","Every notification has an X next to the time; it removes the notification. Figma shows a red Dismiss button next to the CTA — replaced by the X (decision 07-12). Details in “X and Clear all”.","Click a row to mark it read. The Figma texts fit in 2 lines, so nothing expands here — see “Collapsed / expanded”."],
    src:"Figma 16980:22822, 21115:191875, 24128:4479 · CORE-3840 · UI-4384 AC1–AC7 · UI-4971"},
   {id:"toggle",name:"Open and close",sub:"bell, click outside, Esc",h:"Opening and closing the drawer",
    li:["Click on the bell opens the drawer on the right, below the top bar. Click on the bell again or anywhere outside the drawer closes it. The bell has a 2 px blue outline while the drawer is open, as in Figma.",

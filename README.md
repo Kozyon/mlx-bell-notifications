@@ -14,3 +14,7 @@ Live page: https://kozyon.github.io/mlx-bell-notifications/
 The left column switches the state. The toolbar changes the window width, where the CTA is shown and sends a new notification
 
 Visuals follow Figma › Notification center and UI KIT 2025. States marked "proposal" are not in Figma yet. Notification texts are sample data
+
+## Temporary test, not approved
+
+[Two scroll areas](https://kozyon.github.io/mlx-bell-notifications/two-scrolls.html): Important and Other scroll separately, as in Figma 16980:26521
