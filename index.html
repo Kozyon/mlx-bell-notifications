@@ -75,7 +75,11 @@ main{padding:20px 24px;min-width:0}
 .d-body{overflow:auto;flex:1;min-height:0}
 .d-body::-webkit-scrollbar{width:12px}.d-body::-webkit-scrollbar-thumb{background:var(--scroll);border-radius:8px;border:4px solid #fff}
 .sec{font-size:16px;line-height:24px;font-weight:500;color:var(--section);padding:0 16px;margin-bottom:4px}
-.sec.other{margin-top:12px}
+.sec.other{margin-top:12px;transition:margin-top .21s ease}
+.sec.other.first{margin-top:0}
+/* Заголовок опустевшей группы гаснет вместе с последней строкой и сжимается в одном движении с ней */
+.sec.leaving{opacity:0;transition:opacity .18s ease}
+.sec.leaving.collapsing{overflow:hidden;transition:height .21s ease,margin .21s ease,opacity .18s ease}
 .list{padding:0 16px}
 .row{position:relative;padding:12px 0 12px 8px;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:none}
@@ -412,15 +416,30 @@ function removeRow(r){
   }
   const fade=reduced()?0:180, collapse=reduced()?0:210;
   r.classList.add("removing"); Object.assign(r.style,{opacity:"0",transform:"translateX(12px)"});
+  /* Последняя строка группы: заголовок группы уходит вместе с ней, без скачка после */
+  const list=r.closest(".list"), sec=list&&list.previousElementSibling&&list.previousElementSibling.classList.contains("sec")?list.previousElementSibling:null;
+  const groupEmpties=sec&&!list.querySelector(".row:not(.removing)");
+  if(groupEmpties) sec.classList.add("leaving");
   setTimeout(()=>{
-    r.style.height=r.offsetHeight+"px"; r.classList.add("collapsing"); r.offsetHeight;
+    r.style.height=r.offsetHeight+"px"; r.classList.add("collapsing");
+    if(groupEmpties){ sec.style.height=sec.offsetHeight+"px"; sec.classList.add("collapsing"); }
+    r.offsetHeight;
     Object.assign(r.style,{height:"0px",paddingTop:"0",paddingBottom:"0",borderBottomWidth:"0"});
+    if(groupEmpties){
+      Object.assign(sec.style,{height:"0px",marginTop:"0",marginBottom:"0"});
+      const other=document.querySelector("#app .sec.other");
+      if(!sec.classList.contains("other")&&other) other.classList.add("first");
+    }
     setTimeout(()=>{const f=r.contains(document.activeElement); r.remove(); afterChange(); if(f&&next) next.focus()},collapse);
   },fade);
 }
 function afterChange(){
-  document.querySelectorAll("#app .list").forEach(l=>{const s=l.previousElementSibling; if(s&&s.classList.contains("sec")) s.style.display=l.querySelector(".row")?"":"none"});
-  const other=document.querySelector("#app .sec.other"); if(other) other.style.marginTop=document.querySelector("#app .sec:not(.other)").style.display==="none"?"0":"";
+  document.querySelectorAll("#app .list").forEach(l=>{const s=l.previousElementSibling; if(!s||!s.classList.contains("sec")) return;
+    if(l.querySelector(".row")){ if(s.dataset.hidden){ s.removeAttribute("style"); s.classList.remove("leaving","collapsing"); delete s.dataset.hidden; } }
+    else if(!s.dataset.hidden){ s.style.display="none"; s.dataset.hidden="1"; }
+  });
+  const imp=document.querySelector("#app .sec:not(.other)"), other=document.querySelector("#app .sec.other");
+  if(imp&&other) other.classList.toggle("first",!!imp.dataset.hidden);
   if(!document.querySelector("#app .d-body .row")) showEmpty();
   if(!document.querySelector("#app .drawer .dot")) hideBellDot();
 }
