@@ -176,6 +176,13 @@ main{padding:20px 24px;min-width:0}
 /* Градиент внизу прокрутки (Figma Rectangle 1658: 65 px, #FFF → прозрачный) */
 .fade{position:sticky;bottom:0;height:65px;margin-top:-65px;background:linear-gradient(to top,#fff,rgba(255,255,255,0));pointer-events:none;transition:opacity .15s}
 .d-body.at-end .fade{opacity:0}
+.imp-sec{display:flex;justify-content:space-between;align-items:center}
+.impmore.head{font:inherit;font-size:14px;line-height:20px;font-weight:500;color:var(--blue);background:none;border:none;padding:0;cursor:pointer}
+.impmore.head:hover{text-decoration:underline;text-underline-offset:3px}
+.impmore.rowbtn{display:flex;width:100%;justify-content:center;align-items:center;gap:4px;border:none;background:none;font:inherit;font-weight:500;color:var(--section);padding:10px 0;cursor:pointer}
+.impmore.rowbtn:hover{color:var(--text);background:#FAF9F9}
+.impmore-wrap{padding:8px 0 4px}
+.impmore-wrap .b{width:100%;justify-content:center}
 .row.arrive{animation:arrive .32s cubic-bezier(.2,.7,.3,1)}
 @keyframes arrive{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.drawer,.drawer:not(.open),.row.arrive{transition:none!important;animation:none!important}}
@@ -221,6 +228,7 @@ main{padding:20px 24px;min-width:0}
       <label>CTA when collapsed <select id="cta"><option value="always">shown</option><option value="expanded">only after expand</option></select></label>
       <button class="tbtn" id="incoming">New notification arrives</button>
       <button class="tbtn" id="replay">Replay animation</button>
+      <label>“Show all important” <select id="impvar"><option value="head">A: link next to Important</option><option value="row">B: row under the 3</option><option value="btn">C: button under the 3</option></select></label>
       <label>Workspace <b id="wsinfo" style="color:var(--text);font-weight:500"></b></label>
     </div>
     <div class="note" id="note"></div>
@@ -253,6 +261,15 @@ const TYPES={
 const REG=new Map(); let seq=0;
 const mk=(k,u,t,p,time)=>{const n={id:"n"+(seq++),k,u,t,p,time};REG.set(n.id,n);return n};
 const PAGE=10, TOP=3;
+/* ТЕСТ: кнопка «показать все важные», три варианта */
+let showAllImp=false, impVar="head";
+function impMore(hidden){
+  const lbl=showAllImp?"Show less":(impVar==="head"?`Show all (${TOP+hidden})`:`Show ${hidden} more important`);
+  const ic=`<span class="ms" style="font-size:18px;width:18px;transform:rotate(${showAllImp?180:0}deg)">expand_more</span>`;
+  if(impVar==="head") return `<button class="impmore head">${lbl}</button>`;
+  if(impVar==="row") return `<button class="impmore rowbtn">${lbl}${ic}</button>`;
+  return `<div class="impmore-wrap"><button class="b blue impmore">${lbl}</button></div>`;
+}
 /* Тексты: из Figma, где есть (Plan expired, mobile minutes, proxy traffic, Saved card); остальные — образец по переменным типа, не утверждённый копирайт */
 function seed(){
   REG.clear();
@@ -305,6 +322,7 @@ const STATES=[
   {g:"In Figma"},
   {id:"list",name:"List",sub:"Important / Other, CTA, X on every item",fig:1,h:"Open drawer with notifications",
    li:["TEMPORARY TEST, not approved (instead of two scroll areas): Important shows only the 3 newest important notifications; older important ones go to Other in time order, together with the Other types. One scroll for the whole list. Removing one of the 3 does not pull an older one back up. A new important notification goes to the top of Important and pushes the 3rd one to the top of Other",
+     "“Show all important” — 3 variants, pick in the toolbar: A — blue link “Show all (N)” right of the Important title; B — grey row “Show N more important ⌄” under the 3; C — light blue button under the 3. Click shows all important in Important (they leave Other), click again — “Show less”. Shown only when there are more than 3",
      "Top bar as in Figma Header 16980:22822: the bell sits between Feedback and the avatar. The avatar with the arrow is the workspace switcher (in code: .workspace-switcher in header.component), so the bell is right next to it, as UI-4383 AC1 asks.",
      "Types, CTAs and groups follow CORE-3840: everything is Important, only “Your permissions changed” (MEMBER_PERMISSIONS_CHANGED) is Other. A type without a CTA in CORE-3840 (Plan renewed, Plan upgraded) has no button. Texts come from Figma where they exist, the rest are sample copy built from the type variables.",
      "First page is 10 notifications (ADR 6); 2 more load when you scroll to the end. One of them is unread, so the bell keeps its dot even when all 10 visible items are read: the dot follows unread_count, not the loaded rows.",
@@ -401,9 +419,12 @@ function firstPage(){
 }
 function groups({imp,oth,tail="",dis=false}={}){
   /* ТЕСТ: в Important только 3 самых новых важных, остальные важные уходят в Other по времени */
-  if(!imp){const L=firstPage(); const top=L.filter(n=>TYPES[n.k].g==="I").slice(0,TOP); imp=top; oth=L.filter(n=>!top.includes(n));}
+  let more="";
+  if(!imp){const L=firstPage(), all=L.filter(n=>TYPES[n.k].g==="I"), top=showAllImp?all:all.slice(0,TOP); imp=top; oth=L.filter(n=>!top.includes(n));
+    const hidden=all.length-TOP; if(hidden>0) more=impMore(hidden);}
   const hid=a=>a.length?'':' style="display:none" data-hidden="1"';
-  return `<div class="sec"${hid(imp)}>Important</div><div class="list">${imp.map((n,i)=>row(n,i,dis)).join("")}</div>
+  const headBtn=impVar==="head"?more:"", footBtn=impVar!=="head"?more:"";
+  return `<div class="sec imp-sec"${hid(imp)}><span>Important</span>${headBtn}</div><div class="list">${imp.map((n,i)=>row(n,i,dis)).join("")}${footBtn}</div>
    <div class="sec other${imp.length?'':' first'}"${hid(oth)}>Other</div><div class="list">${oth.map((n,i)=>row(n,"o"+i,dis)).join("")}${tail}</div>`;
 }
 const skel=()=>`<div class="sec">Important</div><div class="list">${[0,1,2].map(()=>`<div class="skrow"><div class="sk" style="width:48%"></div><div class="sk" style="width:84%"></div><div class="sk" style="width:62%"></div></div>`).join("")}</div>`;
@@ -672,6 +693,7 @@ function initApp(){
     if(!e.target.closest(".drawer")){ if(drawerOpen) setDrawer(false); return; }
     const c=e.target.closest(".clear"); if(c){ if(!c.disabled) clearAll(); return; }
     if(e.target.closest(".retry")){ loadMore(true); return; }
+    if(e.target.closest(".impmore")){ showAllImp=!showAllImp; const b=$("#app .d-body"); b.innerHTML=groups()+'<div class="fade"></div>'; afterChange(); markCollapsible(); updateFade(); return; }
     const r=e.target.closest(".row"); if(!r) return;
     const x=e.target.closest(".x"); if(x){ if(!x.disabled) removeRow(r); return; }
     const b=e.target.closest(".b");
@@ -702,6 +724,7 @@ function animate(kind){
 $("#w").oninput=e=>{width=+e.target.value;$("#wv").textContent=width;$("#app").style.width=width+"px";markCollapsible()};
 $("#replay").onclick=()=>{seed();curWs=STATES.find(x=>x.id===cur).ws||"w1";render()};
 $("#incoming").onclick=incoming;
+$("#impvar").onchange=e=>{impVar=e.target.value;showAllImp=false;renderApp()};
 $("#cta").onchange=e=>{ctaMode=e.target.value;$("#app").classList.toggle("mode-exp",ctaMode==="expanded")};
 const qp=new URLSearchParams(location.search);
 if(qp.get("capture")){ /* ?capture=<state id>: only the app screen, for screenshots */
