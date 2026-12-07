@@ -256,7 +256,7 @@ const TYPES={
   LOW_MINUTES:{g:"I",cta:"Buy minutes",to:"Minute packages",perm:"buy_mobile_minutes"},
   MINUTES_RAN_OUT:{g:"I",cta:"Buy minutes",to:"Minute packages",perm:"buy_mobile_minutes"},
   LOW_PROXY_TRAFFIC:{g:"I",cta:"Buy traffic",to:"Traffic purchase",perm:"buy_proxy_traffic"},
-  PROXY_TRAFFIC_RAN_OUT:{g:"I",cta:"Top up traffic",to:"Traffic purchase",perm:"buy_proxy_traffic"},
+  PROXY_TRAFFIC_RAN_OUT:{g:"I",cta:"Buy traffic",to:"Traffic purchase",perm:"buy_proxy_traffic"},
   MEMBER_PERMISSIONS_CHANGED:{g:"O"},
   DESKTOP_UPDATE:{g:"O",cta:"Update app",to:"Desktop update flow"}, /* ТЕСТ: создаёт приложение, в CORE-3840 нет */
 };
@@ -301,7 +301,7 @@ function seed(){
     ]},
     /* Участник без buy_proxy_traffic и manage_subscription: billing-типы ему не приходят (To = billing), остальные — да */
     {id:"w2",name:"Acme client",role:"Member",perms:["buy_mobile_minutes"],items:[
-      mk("PROXY_TRAFFIC_RAN_OUT",1,"You're out of Multilogin proxy traffic","Top up traffic to keep using Multilogin proxies.","Now"),
+      mk("PROXY_TRAFFIC_RAN_OUT",1,"You're out of Multilogin proxy traffic","Buy more traffic to keep using Multilogin proxies.","Now"),
       mk("LOW_MINUTES",0,"Mobile minutes running low","Less than 60 minutes left. Buy more minutes to keep using mobile profiles.","10:20"),
       mk("MEMBER_PERMISSIONS_CHANGED",1,"Your permissions changed","The workspace owner updated your role. Some actions may look different now.","08:02"),
     ]},
@@ -370,12 +370,12 @@ const STATES=[
      "Growth team (owner): 3 unread in the first 10 + 1 unread on the second page. Acme client (member): 2 unread. Sandbox: no notifications, no dot. The toolbar shows the current unread_count.",
      "Read, remove and Clear all change only the workspace they were done in; switch back and forth to check."],
    src:"UI-4383 AC2, AC3, AC5 · UI-4971 · FR 5, FR 9 · ADR 6",ws:"w1"},
-  {id:"perm",name:"No permission for CTA",sub:"member clicks Top up traffic",h:"CTA without the permission",
-   li:["Acme client, member without buy_proxy_traffic. Proxy traffic notices go to all members (CORE-3840, To = all), so the member sees “Top up traffic”, but the purchase needs buy_proxy_traffic.",
+  {id:"perm",name:"No permission for CTA",sub:"member clicks Buy traffic",h:"CTA without the permission",
+   li:["Acme client, member without buy_proxy_traffic. Proxy traffic notices go to all members (CORE-3840, To = all), so the member sees “Buy traffic”, but the purchase needs buy_proxy_traffic.",
      "The permission is checked at click time (UI-4385 edge: it may change after delivery). Without it nothing opens: a UI KIT alert (Warning) appears below the drawer title with the UI-4385 copy “You don't have access to billing. Ask your workspace owner to complete this action.” The notification stays in the list and is marked read, like any CTA click.",
      "With the permission (Buy minutes here, or any CTA in Growth team) the CTA opens its target from CORE-3840 and the drawer closes; the prototype shows the target in a snackbar.",
-     "Billing types (card, plan, renewal, upgrade, seats) are not delivered to members without manage_subscription (CORE-3840, To = billing), so they never see those CTAs. Figma frame “Resources grunt” shows member texts without a CTA (“Ask the workspace owner…”) — that is a different approach, to agree with design."],
-   src:"UI-4385 AC1, AC3, edge · CORE-3840 · Figma 23912:3078 (member texts)",ws:"w2"},
+     "Billing types (card, plan, renewal, upgrade, seats) are not delivered to members without manage_subscription (CORE-3840, To = billing), so they never see those CTAs. Decision 07-12: the CTA stays visible for members, as in UI-4385 AC3. The Figma frame “Resources grunt” (no CTA, “Ask the workspace owner…”) is not used."],
+   src:"UI-4385 AC1, AC3, edge · CORE-3840 · UI-4974 (copy and decisions 07-12)",ws:"w2"},
   {g:"Errors — proposal"},
   {id:"moreErr",name:"Scroll load failed",sub:"Retry row at the end",h:"Next page failed to load",
    li:["Last row of the list: “Couldn't load notifications.” and a Retry button in CTA style. Loaded rows stay. Retry loads the next page."],src:"UI-4972"},
