@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bell drawer: top 3 Important (test)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400,0..1,0&display=block" rel="stylesheet">
+<style>
+/* Токены взяты из Figma Design, страница Notification center (16157-29224), кадр 21115:191875 */
+:root{
+  --topbar:#EAEDF3; --white:#FFFFFF; --text:#1D192B; --section:#817E7E; --time:#939090;
+  --clear-off:#ADA9A9; --line:#F1EDED; --blue:#055FF0; --blue-bg:#F0F6FF; --alert:#373535; --st-fail:#F04438; --st-warn:#F79009; --st-info:#3381FF;
+  --red:#B32318; --red-bg:#FEE4E2; --scroll:#E0DBDB; --skel:#F1EDED;
+  --shadow:0 4px 10px rgba(32,33,44,.10),0 0 2px rgba(32,33,44,.10);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--text);background:#F7F7F9;font-size:14px}
+.shell{display:grid;grid-template-columns:300px 1fr;min-height:100vh}
+aside.nav{background:#fff;border-right:1px solid var(--line);padding:20px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+aside.nav h1{font-size:18px;font-weight:600;margin:0 0 4px}
+aside.nav .sub{color:var(--section);font-size:12px;margin-bottom:12px;line-height:1.4}
+.state-btn{display:block;width:100%;text-align:left;border:1px solid transparent;background:none;padding:8px 10px;border-radius:6px;font:inherit;color:var(--text);cursor:pointer;margin-bottom:2px}
+.state-btn:hover{background:#F4F5F8}
+.state-btn.active{background:var(--blue-bg);border-color:#C9DBFC;color:var(--blue);font-weight:500}
+.state-btn small{display:block;color:var(--section);font-weight:400;font-size:12px}
+.group-label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--section);margin:16px 0 6px}
+main{padding:20px 24px;min-width:0}
+.toolbar{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.toolbar label{font-size:13px;color:var(--section);display:flex;gap:8px;align-items:center}
+.toolbar input[type=range]{width:220px}
+.tbtn{height:36px;padding:0 12px;border-radius:8px;border:1px solid #DCDDE3;background:#fff;font:inherit;cursor:pointer}
+.note{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:16px;max-width:1100px}
+.note h2{font-size:16px;margin:0 0 6px;font-weight:600}
+.note ul{margin:6px 0 0;padding-left:18px;line-height:1.55}
+.note .src{color:var(--section);font-size:12px;margin-top:8px}
+.tag{display:inline-block;font-size:11px;padding:2px 6px;border-radius:4px;margin-left:6px;vertical-align:middle;font-weight:500}
+.tag.figma{background:var(--blue-bg);color:var(--blue)}
+.tag.prop{background:#FFF4E5;color:#9A5B00}
+.stage{overflow:auto;padding-bottom:12px}
+
+/* ===== Экран приложения (кадр 16980:39548) ===== */
+.app{position:relative;height:760px;background:var(--topbar);border-radius:10px;overflow:hidden;border:1px solid #DCDDE3;margin:0 auto}
+.topbar{height:56px;display:flex;align-items:center;justify-content:space-between;padding:8px 16px;gap:16px}
+/* Шапка по Figma Header 16980:22822: слева белая плашка (лого, разделитель, 10 иконок), справа баннер, 3 кнопки, колокольчик, аватар */
+.app{container-type:inline-size}
+.brand{background:#fff;border-radius:8px;height:40px;display:flex;align-items:center;gap:16px;padding:0 8px 0 16px;min-width:0;flex-shrink:0}
+.logo{font-weight:600;font-size:16px;white-space:nowrap;width:108px;letter-spacing:-.01em}
+.vline{width:1px;height:16px;background:var(--line);flex-shrink:0}
+.navi{display:flex;gap:4px}
+.navi span{width:44px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--text)}
+.navi span.on{background:var(--blue-bg);color:var(--blue)}
+.ms{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;direction:ltr;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 20;display:inline-block;width:20px;overflow:hidden}
+.right{display:flex;gap:8px;align-items:center;flex-shrink:0}
+.ad{width:300px;height:40px;border:1px solid #817E7E;border-radius:6px;display:grid;place-items:center;font-size:12px;line-height:14px;color:#817E7E}
+.ibtn{width:40px;height:40px;background:#fff;border-radius:6px;display:grid;place-items:center;position:relative;border:none;cursor:pointer;color:var(--text);transition:box-shadow .16s ease}
+.ibtn:focus-visible{outline:none;box-shadow:0 0 0 2px #C9DBFC}
+.bell.on{box-shadow:0 0 0 2px var(--blue)}
+/* Figma 16980:22860: 6 px #D92D20, обводка 2 px белая снаружи, x23 y11 */
+.reddot{position:absolute;top:9px;left:21px;width:10px;height:10px;background:#D92D20;border-radius:50%;border:2px solid #fff;pointer-events:none}
+/* Аватар со стрелкой — переключатель workspace (в коде header.component: .workspace-switcher рядом с колокольчиком) */
+.profile{height:40px;width:74px;background:#fff;border-radius:6px;padding:0 8px 0 6px;display:flex;align-items:center;gap:4px;border:none;cursor:pointer;font:inherit;color:var(--text)}
+.profile:focus-visible{outline:none;box-shadow:0 0 0 2px #C9DBFC}
+.profile.on{box-shadow:0 0 0 2px var(--blue)}
+.profile i{width:32px;height:32px;border-radius:50%;background:#E0DBDB;display:block;flex-shrink:0}
+.profile .ms{font-size:18px;width:18px;transition:transform .16s ease}
+.profile.on .ms{transform:rotate(180deg)}
+/* Узкое окно (proposal, UI-4383 edge): сначала прячется баннер, потом часть иконок навигации, потом служебные кнопки.
+   Колокольчик и переключатель workspace не прячутся никогда */
+@container (max-width:1270px){.ad{display:none}}
+@container (max-width:960px){.navi span:nth-child(n+6){display:none}}
+@container (max-width:720px){.navi,.brand .vline{display:none}}
+@container (max-width:450px){.right .extra{display:none}}
+/* Меню workspace (proposal): в Figma нет кадра меню, стиль — UI KIT dropdown */
+.wsmenu{position:absolute;top:56px;right:16px;width:260px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);padding:8px 0;z-index:6;animation:menuin .14s cubic-bezier(.2,.7,.3,1)}
+@keyframes menuin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.wsmenu .wm-h{font-size:12px;line-height:18px;font-weight:500;color:var(--section);padding:4px 16px}
+.wsmenu button{display:flex;width:100%;align-items:center;gap:8px;border:none;background:none;font:inherit;text-align:left;padding:8px 16px;cursor:pointer;color:var(--text)}
+.wsmenu button:hover,.wsmenu button:focus-visible{background:#F4F5F8;outline:none}
+.wsmenu .wn{flex:1;min-width:0;line-height:20px}
+.wsmenu small{display:block;color:var(--time);font-size:12px;line-height:18px}
+.wsmenu .ms{color:var(--blue);visibility:hidden}
+.wsmenu button[aria-checked="true"] .ms{visibility:visible}
+/* Переход по CTA (симуляция): Snackbar из UI KIT внизу окна */
+.toast{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:7;max-width:calc(100% - 32px);animation:toast 2.6s ease forwards}
+.toast .banner{margin:0;box-shadow:var(--shadow)}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,8px)}8%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0)}}
+.banner.info .st{background:var(--st-info)}
+.banner.perm{animation:fade .22s ease}
+.content{display:flex;gap:8px;padding:0 16px 16px;height:calc(100% - 56px)}
+.side{width:270px;flex-shrink:0;background:#fff;border-radius:8px;padding:16px 12px}
+.side div{height:12px;background:var(--line);border-radius:4px;margin-bottom:16px}
+.table{flex:1;background:#fff;border-radius:8px;padding:16px;min-width:0}
+.trow{display:flex;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);color:var(--section);font-size:13px;white-space:nowrap;overflow:hidden}
+.trow b{color:var(--text);font-weight:500;min-width:140px}
+
+/* ===== Drawer (21115:191875) ===== */
+.drawer{position:absolute;top:56px;right:16px;width:min(500px,calc(100% - 32px));max-height:calc(100% - 56px - 16px);
+  background:var(--white);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;padding:16px 0;overflow:hidden}
+.d-head{display:flex;justify-content:space-between;align-items:center;padding:0 16px 12px;flex-shrink:0}
+.d-head h3{font-size:18px;line-height:28px;font-weight:500;margin:0}
+/* Clear all без акцентного цвета (решение 07-12): основной цвет текста, подчёркивание при наведении */
+.clear{font:inherit;font-size:14px;line-height:20px;font-weight:500;color:var(--text);background:none;border:none;padding:0;cursor:pointer;text-underline-offset:3px}
+.clear:not(:disabled):hover{text-decoration:underline}
+.clear:focus-visible{outline:2px solid #C9DBFC;outline-offset:2px;border-radius:4px}
+.clear:disabled{color:var(--clear-off);cursor:default}
+.d-body{overflow:auto;flex:1;min-height:0}
+.d-body::-webkit-scrollbar{width:12px}.d-body::-webkit-scrollbar-thumb{background:var(--scroll);border-radius:8px;border:4px solid #fff}
+.sec{font-size:16px;line-height:24px;font-weight:500;color:var(--section);padding:0 16px;margin-bottom:4px}
+.sec.other{margin-top:12px;transition:margin-top .21s ease}
+.sec.other.first{margin-top:0}
+/* Заголовок опустевшей группы гаснет вместе с последней строкой и сжимается в одном движении с ней */
+.sec.leaving{opacity:0;transition:opacity .18s ease}
+.sec.leaving.collapsing{overflow:hidden;transition:height .21s ease,margin .21s ease,opacity .18s ease}
+.list{padding:0 16px}
+.row{position:relative;padding:12px 0 12px 8px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:none}
+/* Прочитанное уведомление: текст слегка приглушён (решение 07-12), CTA и X без изменений */
+.row .title,.row p{transition:opacity .25s ease}
+.row.read .title,.row.read p{opacity:.65}
+/* Точка непрочитанного 6 px (решение 07-12: 8 px показалось крупно; в Figma 5 px), центр по строке заголовка */
+.row .dot{position:absolute;left:-4px;top:19px;width:6px;height:6px;border-radius:50%;background:var(--blue)}
+.row .hd{display:flex;justify-content:space-between;gap:8px}
+.row .title{font-weight:500;line-height:20px}
+.row time{font-size:12px;line-height:18px;font-weight:500;color:var(--time);white-space:nowrap;padding-top:1px}
+.row p{margin:4px 0 0;line-height:20px;max-width:392px;overflow:hidden;transition:max-height .22s ease}
+/* Раскрытие (proposal): текст в 2 строки, шеврон у времени, клик раскрывает */
+.row{cursor:pointer}
+.row:focus-visible{outline:2px solid #C9DBFC;outline-offset:2px;border-radius:6px}
+.row p.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.meta{display:flex;gap:4px;align-items:flex-start;flex-shrink:0}
+.chev{width:20px;height:20px;border:none;background:none;padding:0;cursor:pointer;display:grid;place-items:center;color:var(--section);border-radius:4px;transition:transform .22s ease}
+.chev:hover{background:var(--line);color:var(--text)}
+.chev[hidden]{display:none}
+.row.open .chev{transform:rotate(180deg)}
+.mode-exp .row.collapsible:not(.open) .acts{display:none}
+.mode-exp .row.collapsible.open .acts{animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+/* Удаление: X у каждого уведомления (решение 07-12: без кнопки Dismiss), схлопывание строки, Clear all */
+.x{width:20px;height:20px;border:none;background:none;padding:0;cursor:pointer;display:grid;place-items:center;color:var(--section);border-radius:4px;position:relative}
+.x:hover{background:var(--line);color:var(--text)}
+.x:focus-visible,.chev:focus-visible{outline:2px solid #C9DBFC;outline-offset:1px}
+/* Tooltip из UI KIT 19855:1532: #424141, r6, 4/6, 14/20 Medium белый */
+/* Подсказка заходит за правый край времени на 2 px: зазор meta — 4 px, подсказка в 2 px от X, время не выглядывает */
+.x[data-tip]:hover::after{content:attr(data-tip);position:absolute;top:50%;right:calc(100% + 2px);transform:translateY(-50%);background:#424141;color:#fff;font-size:14px;line-height:20px;font-weight:500;padding:4px 6px;border-radius:6px;white-space:nowrap;pointer-events:none;z-index:5;backdrop-filter:blur(8px)}
+.x:disabled{opacity:.4;cursor:default}
+/* Удаление в две фазы: строка целиком гаснет, и только потом схлопывается высота — текст не обрезается на глазах */
+.row.removing{transition:opacity .18s ease,transform .18s ease}
+.row.removing.collapsing{overflow:hidden;transition:height .2s ease,padding .2s ease,border-width .2s ease}
+/* Переход к пустому drawer: строки уходят каскадом, высота плавно сжимается, empty state проявляется */
+.d-body.clearing .row,.d-body.clearing .sec,.d-body.clearing .foot{transition:opacity .22s ease,transform .22s ease;opacity:0;transform:translateX(12px)}
+.d-body.shrinking{flex:none;overflow:hidden;transition:height .32s cubic-bezier(.2,.7,.3,1)}
+.center.appear{animation:appear .28s ease .12s both}
+@keyframes appear{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.reddot.out{animation:dotout .25s ease forwards}
+@keyframes dotout{to{transform:scale(0);opacity:0}}
+@media (prefers-reduced-motion:reduce){.d-body.clearing *,.d-body.shrinking,.center.appear,.reddot.out,.row.removing{transition:none!important;animation:none!important}}
+.toolbar select{height:32px;border-radius:6px;border:1px solid #DCDDE3;font:inherit;padding:0 8px;background:#fff}
+.acts{display:flex;gap:8px;margin-top:8px}
+.b{height:36px;padding:8px 12px;border-radius:6px;border:none;font:inherit;font-weight:500;line-height:20px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.b.blue{background:var(--blue-bg);color:var(--blue)}
+.b.blue:not(:disabled):hover{background:#DBE9FF}
+.b:focus-visible{outline:2px solid #C9DBFC;outline-offset:2px}
+.b:disabled{background:var(--line);color:var(--clear-off);cursor:default}
+.row.gone{display:none}
+.row>*{position:relative;z-index:1}
+.row.back::before{content:"";position:absolute;inset:4px -8px 4px -12px;border-radius:8px;background:var(--red-bg);z-index:0;animation:back 1.4s forwards}
+@keyframes back{0%,40%{opacity:1}100%{opacity:0}}
+
+/* Открытие / закрытие (UI-4383 AC4, FR 2): быстрый выезд из-под top bar, без затемнения.
+   Success criteria UI-4383 — «instant»: 160 мс на открытие, 120 мс на закрытие, контент сразу готов */
+.drawer{transform-origin:top right;transition:opacity .16s cubic-bezier(.2,.7,.3,1),transform .16s cubic-bezier(.2,.7,.3,1),visibility 0s}
+.drawer:not(.open){opacity:0;transform:translateY(-8px) scale(.98);visibility:hidden;pointer-events:none;
+  transition:opacity .12s ease-in,transform .12s ease-in,visibility 0s linear .12s}
+/* Градиент внизу прокрутки (Figma Rectangle 1658: 65 px, #FFF → прозрачный) */
+.fade{position:sticky;bottom:0;height:65px;margin-top:-65px;background:linear-gradient(to top,#fff,rgba(255,255,255,0));pointer-events:none;transition:opacity .15s}
+.d-body.at-end .fade{opacity:0}
+.row.arrive{animation:arrive .32s cubic-bezier(.2,.7,.3,1)}
+@keyframes arrive{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.drawer,.drawer:not(.open),.row.arrive{transition:none!important;animation:none!important}}
+
+/* Пустое состояние (16980:26085): 16/24 500 #817E7E, блок 139 px */
+.center{min-height:139px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:0 16px;text-align:center}
+.center .msg{font-size:16px;line-height:24px;font-weight:500;color:var(--section)}
+.center .hint{font-size:14px;line-height:20px;color:var(--time);margin-top:-8px}
+
+/* Баннер внутри drawer: UI KIT Snackbar + alert */
+.banner{margin:0 16px 8px;padding:8px 16px 8px 6px;border-radius:8px;background:var(--alert);color:#fff;display:flex;gap:8px;align-items:stretch;line-height:20px;flex-shrink:0}
+.banner .st{width:4px;border-radius:100px;flex-shrink:0;background:var(--st-fail)}
+.banner.warn .st{background:var(--st-warn)}
+.banner .msg2{display:flex;gap:8px;align-items:flex-start}
+.banner b{font-weight:500;display:block;margin-bottom:2px}
+.banner span{font-size:14px;font-weight:400}
+.banner .spin{margin-top:2px;border-color:rgba(255,255,255,.25);border-top-color:#fff}
+
+/* Скелетон в геометрии строки */
+.skrow{padding:12px 0 12px 8px;border-bottom:1px solid var(--line)}
+.skrow:last-child{border-bottom:none}
+.sk{height:12px;border-radius:4px;background:linear-gradient(90deg,var(--skel) 25%,#FAF8F8 50%,var(--skel) 75%);background-size:200% 100%;animation:sh 1.2s infinite}
+.sk+.sk{margin-top:10px}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.foot{display:flex;justify-content:center;align-items:center;gap:8px;padding:16px 0 4px;color:var(--time);font-weight:500;font-size:12px}
+.foot.err{justify-content:space-between;padding:12px 0 0 8px;color:var(--text);font-size:14px;font-weight:400}
+.spin{width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:rot .8s linear infinite;flex-shrink:0}
+@keyframes rot{to{transform:rotate(360deg)}}
+@media (max-width:900px){.shell{grid-template-columns:1fr}aside.nav{position:static;height:auto}}
+.note{display:none} /* описания состояний скрыты по просьбе Дениса */
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="nav">
+    <h1>Bell drawer: top 3 Important</h1>
+    <div class="sub"><b style="color:#9A5B00">Temporary test, not approved.</b> Important shows only the 3 newest important notifications, the rest move to Other. One scroll for the whole list. Question 11. Visuals from Figma “Notification center” (frames 21115:191875, 24128:4479, 16980:25907) and Header 16980:22822. Types, CTAs and groups from CORE-3840.</div>
+    <div id="nav"></div>
+  </aside>
+  <main>
+    <div class="toolbar">
+      <label>Window width <input id="w" type="range" min="360" max="1440" step="10" value="1280"> <span id="wv">1280</span> px</label>
+      <label>CTA when collapsed <select id="cta"><option value="always">shown</option><option value="expanded">only after expand</option></select></label>
+      <button class="tbtn" id="incoming">New notification arrives</button>
+      <button class="tbtn" id="replay">Replay animation</button>
+      <label>Workspace <b id="wsinfo" style="color:var(--text);font-weight:500"></b></label>
+    </div>
+    <div class="note" id="note"></div>
+    <div class="stage"><div class="app" id="app"></div></div>
+  </main>
+</div>
+<script>
+/* Типы уведомлений, группа, CTA и право на CTA — CORE-3840 (источник правды): всё Important, кроме MEMBER_PERMISSIONS_CHANGED → Other.
+   perm — ключ из GET /workspace/allowed_features, у владельца есть все */
+const TYPES={
+  CARD_EXPIRING:{g:"I",cta:"Update card",to:"Billing · payment method",perm:"manage_subscription"},
+  PLAN_CANCELLED:{g:"I"},
+  PLAN_EXPIRING:{g:"I",cta:"Renew plan",to:"Billing",perm:"manage_subscription"},
+  PLAN_EXPIRED:{g:"I",cta:"Renew plan",to:"Billing",perm:"manage_subscription"},
+  UPGRADE_SUCCESS:{g:"I"},
+  UPGRADE_FAILED:{g:"I",cta:"Retry upgrade",to:"Plans",perm:"manage_subscription"},
+  RENEWAL_SUCCESS:{g:"I"},
+  RENEWAL_FAILED:{g:"I",cta:"Update payment",to:"Billing · payment method",perm:"manage_subscription"},
+  REFERRAL_REWARD_UNLOCKED:{g:"I",cta:"View rewards",to:"Referral page"},
+  FREE_PLAN_PROFILES_DELETED:{g:"I",cta:"Create profile",to:"New profile"},
+  INVITE_ACCEPTED:{g:"I",cta:"View team",to:"Team",perm:"manage_team_members"},
+  INVITE_EXPIRED:{g:"I",cta:"Manage team",to:"Team",perm:"manage_team_members"},
+  INVITE_BLOCKED_SEAT_LIMIT:{g:"I",cta:"Upgrade plan",to:"Plans",perm:"manage_subscription"},
+  LOW_MINUTES:{g:"I",cta:"Buy minutes",to:"Minute packages",perm:"buy_mobile_minutes"},
+  MINUTES_RAN_OUT:{g:"I",cta:"Buy minutes",to:"Minute packages",perm:"buy_mobile_minutes"},
+  LOW_PROXY_TRAFFIC:{g:"I",cta:"Buy traffic",to:"Traffic purchase",perm:"buy_proxy_traffic"},
+  PROXY_TRAFFIC_RAN_OUT:{g:"I",cta:"Buy traffic",to:"Traffic purchase",perm:"buy_proxy_traffic"},
+  MEMBER_PERMISSIONS_CHANGED:{g:"O"},
+};
+const REG=new Map(); let seq=0;
+const mk=(k,u,t,p,time)=>{const n={id:"n"+(seq++),k,u,t,p,time};REG.set(n.id,n);return n};
+const PAGE=10, TOP=3;
+/* Тексты: из Figma, где есть (Plan expired, mobile minutes, proxy traffic, Saved card); остальные — образец по переменным типа, не утверждённый копирайт */
+function seed(){
+  REG.clear();
+  WS=[
+    {id:"w1",name:"Growth team",role:"Owner",perms:"all",items:[
+      mk("PLAN_EXPIRING",1,"Your plan expires in 3 days","Renew Pro 100 to keep access to all features.","Now"),
+      mk("MINUTES_RAN_OUT",1,"You're out of mobile minutes","Buy more minutes to keep using mobile profiles.","Now"),
+      mk("LOW_PROXY_TRAFFIC",1,"Multilogin proxy traffic running low","Less than 100 MB left. Buy more traffic to keep using Multilogin proxies.","12:40"),
+      mk("INVITE_ACCEPTED",0,"anna@acme.io joined the workspace","Your invitation was accepted.","09:15"),
+      mk("CARD_EXPIRING",0,"Saved card expires soon","Card ending 0042 expires in 7 days. Add a valid payment method to avoid interruptions.","06:07"),
+      mk("RENEWAL_SUCCESS",0,"Plan renewed","Your Pro 100 plan was renewed.","Dec 3"),
+      mk("REFERRAL_REWARD_UNLOCKED",0,"You earned a referral reward","$20.00 was added to your referral rewards.","Dec 2"),
+      mk("INVITE_EXPIRED",0,"Invitation to mark@acme.io expired","Send a new invitation if they still need access.","Nov 30"),
+      mk("LOW_MINUTES",0,"Mobile minutes running low","Less than 60 minutes left. Buy more minutes to keep using mobile profiles.","Nov 29"),
+      mk("UPGRADE_FAILED",0,"Plan upgrade failed","We couldn't upgrade you to Pro 300. Try again or use another card.","Nov 29"),
+      /* дальше первой страницы (10): видны только при прокрутке, но непрочитанное уже входит в unread_count */
+      mk("INVITE_BLOCKED_SEAT_LIMIT",1,"Couldn't add lena@acme.io","Your plan has no free seats. Upgrade your plan to invite more members.","Nov 28"),
+      mk("UPGRADE_SUCCESS",0,"Plan upgraded","You're now on Pro 100.","Nov 20"),
+    ]},
+    /* Участник без buy_proxy_traffic и manage_subscription: billing-типы ему не приходят (To = billing), остальные — да */
+    {id:"w2",name:"Acme client",role:"Member",perms:["buy_mobile_minutes"],items:[
+      mk("PROXY_TRAFFIC_RAN_OUT",1,"You're out of Multilogin proxy traffic","Buy more traffic to keep using Multilogin proxies.","Now"),
+      mk("LOW_MINUTES",0,"Mobile minutes running low","Less than 60 minutes left. Buy more minutes to keep using mobile profiles.","10:20"),
+      mk("MEMBER_PERMISSIONS_CHANGED",1,"Your permissions changed","The workspace owner updated your role. Some actions may look different now.","08:02"),
+    ]},
+    {id:"w3",name:"Sandbox",role:"Owner",perms:"all",items:[]},
+  ];
+  IMP_LONG=[
+    mk("PLAN_EXPIRED",1,"Plan expired","Renew your plan to restore access to all features. Your profiles, proxies and team settings are kept, and access comes back right after the payment goes through.","Now"),
+    mk("MINUTES_RAN_OUT",1,"You're out of mobile minutes","Buy more minutes to keep using mobile profiles. Mobile profiles that are running now keep working until you close them, but new ones will not start until you top up.","Now"),
+    mk("LOW_PROXY_TRAFFIC",1,"Multilogin proxy traffic running low","Buy more traffic to keep using Multilogin proxies.","Now"),
+    mk("CARD_EXPIRING",0,"Saved card expires soon","Add a valid payment method to avoid interruptions.","06:07"),
+  ];
+  OTH_LONG=[
+    mk("MEMBER_PERMISSIONS_CHANGED",1,"Your permissions changed","The workspace owner updated your role. Some actions may look different now: buttons you can no longer use are hidden, and new sections appear in the menu after the next refresh.","Now"),
+    mk("MEMBER_PERMISSIONS_CHANGED",1,"Deine Berechtigungen wurden geändert","Der Workspace-Inhaber hat deine Rolle geändert. Einige Aktionen sehen jetzt anders aus: Schaltflächen, die du nicht mehr nutzen kannst, werden ausgeblendet.","Dec 5, 14:20"),
+  ];
+}
+let WS,IMP_LONG,OTH_LONG,curWs="w1";
+const ws=()=>WS.find(w=>w.id===curWs);
+const can=perm=>{const w=ws();return !perm||w.perms==="all"||w.perms.includes(perm)};
+/* Данные, на которых стоит текущий drawer: у "expand" — длинные образцы, у остальных — список workspace */
+const src=()=>cur==="expand"?IMP_LONG.concat(OTH_LONG):ws().items;
+/* unread_count — как с сервера: все непрочитанные workspace, в том числе ещё не загруженные прокруткой (ADR 6) */
+const unreadCount=()=>src().filter(n=>n.u&&!n.del).length;
+const moreLeft=()=>cur==="expand"?0:ws().items.filter(n=>!n.del&&!n.shown).length;
+seed();
+
+const STATES=[
+  {g:"In Figma"},
+  {id:"list",name:"List",sub:"Important / Other, CTA, X on every item",fig:1,h:"Open drawer with notifications",
+   li:["TEMPORARY TEST, not approved (instead of two scroll areas): Important shows only the 3 newest important notifications; older important ones go to Other in time order, together with the Other types. One scroll for the whole list. Removing one of the 3 does not pull an older one back up. A new important notification goes to the top of Important and pushes the 3rd one to the top of Other",
+     "Top bar as in Figma Header 16980:22822: the bell sits between Feedback and the avatar. The avatar with the arrow is the workspace switcher (in code: .workspace-switcher in header.component), so the bell is right next to it, as UI-4383 AC1 asks.",
+     "Types, CTAs and groups follow CORE-3840: everything is Important, only “Your permissions changed” (MEMBER_PERMISSIONS_CHANGED) is Other. A type without a CTA in CORE-3840 (Plan renewed, Plan upgraded) has no button. Texts come from Figma where they exist, the rest are sample copy built from the type variables.",
+     "First page is 10 notifications (ADR 6); 2 more load when you scroll to the end. One of them is unread, so the bell keeps its dot even when all 10 visible items are read: the dot follows unread_count, not the loaded rows.",
+     "500 px, below the top bar, 16 px from the right edge, overlays the content, no scrim. Height hugs the content, up to the bottom of the window minus 16 px.","Rows are separated by a #F1EDED line; unread has a 6 px blue dot on the left (5 px in Figma). CTA is a light blue button. Clear all uses the main text colour, not the accent blue. A read notification has its title and text at 65% opacity.","Every notification has an X next to the time; it removes the notification. Figma shows a red Dismiss button next to the CTA — replaced by the X (decision 07-12). Details in “X and Clear all”.","Click a row to mark it read. The Figma texts fit in 2 lines, so nothing expands here — see “Collapsed / expanded”."],
+   src:"Figma 16980:22822, 21115:191875, 24128:4479 · CORE-3840 · UI-4384 AC1–AC7 · UI-4971"},
+  {id:"toggle",name:"Open and close",sub:"bell, click outside, Esc",h:"Opening and closing the drawer",
+   li:["Click on the bell opens the drawer on the right, below the top bar. Click on the bell again or anywhere outside the drawer closes it. The bell has a 2 px blue outline while the drawer is open, as in Figma.",
+     "Motion (proposal, Figma has no prototype transition): the drawer slides down 8 px from under the top bar and fades in, 160 ms; closing is 120 ms. The story asks for “instant” open/close, so the list is shown at once, without waiting for the animation.",
+     "Opening and closing without clicking a notification leaves it unread, the red dot stays.",
+     "Closing collapses an expanded item and resets the loaded count to 10.",
+     "“New notification arrives” in the toolbar: with the drawer open the item appears at the top of its group without closing the drawer; with the drawer closed only the red dot appears.",
+     "Esc closes the drawer and returns focus to the bell (proposal, not in the stories).",
+     "Narrow window (drag “Window width” down to 360): first the ad space hides, then part of the navigation icons, then Support, Feedback and the first icon. The bell and the workspace switcher always stay visible and clickable (proposal for UI-4383 edge)."],
+   src:"UI-4383 AC3, AC4, edge · UI-4971 · UI-4972 · FR 2"},
+  {g:"Expand — proposal"},
+  {id:"expand",name:"Collapsed / expanded",sub:"text in 2 lines, click expands",h:"Expand a long notification",
+   li:["Collapsed: title, time and the text clipped to 2 lines with an ellipsis. A chevron next to the time shows the item has more text. Only items whose text does not fit in 2 lines get it.",
+     "A click on the item or the chevron expands it and marks it read: the blue dot goes out. A second click collapses it. One item is open at a time; closing the drawer collapses everything.",
+     "A short item has nothing to expand: a click only marks it read. A CTA click also marks it read. Hover does not.",
+     "Use “CTA when collapsed” in the toolbar to compare: CTA always visible, or CTA only after expand. The X removes the row.",
+     "Keyboard: Tab to the item, Enter or Space expands it. Long texts are placeholders for layout, not approved copy; the last item is German to check long localized strings."],
+   src:"UI-4384 AC2, AC3, edge1 · FR 8 (read on expand or CTA) · UI-4386"},
+  {id:"empty",name:"Empty",sub:"No recent notifications",fig:1,h:"Empty state",
+   li:["“No recent notifications”, 16/24 Medium, grey. Clear all is disabled (#ADA9A9)."],src:"Figma 16980:25907 · UI-4384 AC6"},
+  {g:"Loading — proposal"},
+  {id:"skeleton",name:"First load",sub:"skeleton in row geometry",h:"First open, no data yet",
+   li:["Three skeleton rows with the same height and dividers as real rows. Clear all is disabled.","If the response arrived before the drawer was opened, no skeleton is shown."],src:"UI-4970 · UI-1725"},
+  {id:"cached",name:"Reopen",sub:"cached list right away",h:"Reopening the drawer",
+   li:["The last list is shown right away, no skeleton or spinner. The one-minute poll refreshes it silently; a new notification appears at the top of its group without closing the drawer.","Looks the same as “List” — that is the requirement."],src:"UI-1725 · UI-4383 edge"},
+  {id:"more",name:"Loading on scroll",sub:"spinner at the end of the list",h:"Infinite scroll: next 10",
+   li:["Spinner at the end of the list inside the drawer; loaded rows stay in place. In “List” this works for real: scroll to the end and the 2 older notifications load into their groups.","Stops at total or 100, no end-of-list message."],src:"UI-4972 (decision 02-12) · ADR 6"},
+  {g:"Workspace and permissions — proposal"},
+  {id:"ws",name:"Workspace switch",sub:"avatar menu, dot updates at once",h:"Switching workspace",
+   li:["The workspace switcher is the avatar with the arrow, next to the bell (Figma Header). Figma has no frame for its menu, so the menu here is a proposal in UI KIT dropdown style. In the app it opens on hover (header.component), here on click.",
+     "Pick another workspace: the drawer closes (the click was outside it), the bell dot shows the new workspace's unread_count at once, and the next open shows that workspace's list (FR 5).",
+     "Growth team (owner): 3 unread in the first 10 + 1 unread on the second page. Acme client (member): 2 unread. Sandbox: no notifications, no dot. The toolbar shows the current unread_count.",
+     "Read, remove and Clear all change only the workspace they were done in; switch back and forth to check."],
+   src:"UI-4383 AC2, AC3, AC5 · UI-4971 · FR 5, FR 9 · ADR 6",ws:"w1"},
+  {id:"perm",name:"No permission for CTA",sub:"member clicks Buy traffic",h:"CTA without the permission",
+   li:["Acme client, member without buy_proxy_traffic. Proxy traffic notices go to all members (CORE-3840, To = all), so the member sees “Buy traffic”, but the purchase needs buy_proxy_traffic.",
+     "The permission is checked at click time (UI-4385 edge: it may change after delivery). Without it nothing opens: a UI KIT alert (Warning) appears below the drawer title with the UI-4385 copy “You don't have access to billing. Ask your workspace owner to complete this action.” The notification stays in the list and is marked read, like any CTA click.",
+     "With the permission (Buy minutes here, or any CTA in Growth team) the CTA opens its target from CORE-3840 and the drawer closes; the prototype shows the target in a snackbar.",
+     "Billing types (card, plan, renewal, upgrade, seats) are not delivered to members without manage_subscription (CORE-3840, To = billing), so they never see those CTAs. Decision 07-12: the CTA stays visible for members, as in UI-4385 AC3. The Figma frame “Resources grunt” (no CTA, “Ask the workspace owner…”) is not used."],
+   src:"UI-4385 AC1, AC3, edge · CORE-3840 · UI-4974 (copy and decisions 07-12)",ws:"w2"},
+  {g:"Errors — proposal"},
+  {id:"moreErr",name:"Scroll load failed",sub:"Retry row at the end",h:"Next page failed to load",
+   li:["Last row of the list: “Couldn't load notifications.” and a Retry button in CTA style. Loaded rows stay. Retry loads the next page."],src:"UI-4972"},
+  {id:"err",name:"First load failed",sub:"centered, like the empty state",h:"First load failed",
+   li:["Same block as the empty state (16/24 Medium, grey) plus a Try again button in CTA style. Clear all is disabled.","No error code (UI-4782)."],src:"UI-4972 (copy) · UI-4782"},
+  {id:"poll",name:"Poll failed",sub:"nothing changes",h:"Background poll returned 5xx / 429 / timeout",
+   li:["The drawer does not change: last list and last state of the bell dot. Next try is the regular poll in one minute."],src:"ADR 6 · UI-4970"},
+  {id:"offline",name:"Offline, cached",sub:"banner at the top of the drawer",h:"No network, list already loaded",
+   li:["Below the drawer title: a UI KIT alert (Warning) with a spinner: “No internet connection. Showing saved notifications.” The list stays; CTA and X are disabled.","When the network is back, the banner disappears and a request is sent at once."],src:"UI-3319 (reconnect copy) · proposal"},
+  {id:"offlineEmpty",name:"Offline, no cache",sub:"centered in the drawer",h:"No network before the first load",
+   li:["Centered block like the empty state: “No internet connection” and the hint “Trying to reconnect…”. Clear all is disabled."],src:"UI-3319 · proposal"},
+  {g:"Actions — proposal"},
+  {id:"removal",name:"X and Clear all",sub:"remove one or everything",h:"Removing notifications",
+   li:["Every notification has one remove control: the X next to the time, with or without a CTA. There is no Dismiss button. The X calls DELETE /notification-center/{id}; the CTA is not run.",
+     "The row collapses and the rows below move up. If a group becomes empty, its title hides; if both are empty — “No recent notifications”, Clear all is disabled. The red dot on the bell is recalculated; removing an unread item also removes it from the count.",
+     "Clicking the X does not expand the item and does not mark it read first. Keyboard focus moves to the next item.",
+     "Clear all: one click, no confirmation, no undo (the API has no restore). Removes both groups, including Important and the items not loaded yet — DELETE /notification-center clears the whole workspace. Rows fade out, the empty state appears, the bell dot goes out.",
+     "A notification that arrives during Clear all stays and shows up with the next poll. Failure of any removal: the rows come back and a banner appears — see “X / Clear all failed”."],
+   src:"UI-4384 AC4, AC5, AC6 · CORE-3847 · CORE-3294 edge · decision 02-12 (no confirmation)"},
+  {id:"remove",name:"X / Clear all failed",sub:"rollback + banner in the drawer",h:"Remove, mark read or Clear all failed",
+   li:["The row disappears at once. If the request fails, it comes back to its place with a short red highlight, and a UI KIT alert (Fail) “Something went wrong. Try again in a moment.” appears below the drawer title.","404 counts as success: the notification was already removed or read on another device."],src:"UI-4782 · CORE-3846/3847"},
+  {id:"rate",name:"429 on an action",sub:"rate-limit banner in the drawer",h:"Rate limit on a user action",
+   li:["Rollback as with an error, UI KIT alert (Warning) in the drawer: “Too many requests. Try again in a few minutes.” Copy from Global Error Mapping.","429 on the poll is never shown."],src:"CORE-3849 · BRD Global Error Mapping"},
+];
+
+let cur="list",width=1280;
+const $=s=>document.querySelector(s);
+/* Иконки — Material, как в UI KIT: notifications (Filled), expand_more и close (Round) */
+const bellSvg=`<svg width="20" height="20" viewBox="0 0 24 24" fill="#1D192B" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-1.29 1.29c-.63.63-.19 1.71.7 1.71h13.17c.89 0 1.34-1.08.71-1.71L18 16z"/></svg>`;
+const chevSvg=`<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.88 9.29 12 13.17 8.12 9.29a1 1 0 1 0-1.41 1.41l4.59 4.59a1 1 0 0 0 1.41 0l4.59-4.59a1 1 0 0 0 0-1.41c-.39-.38-1.03-.39-1.42 0z"/></svg>`;
+const xSvg=`<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.3 5.71a1 1 0 0 0-1.41 0L12 10.59 7.11 5.7A1 1 0 0 0 5.7 7.11L10.59 12 5.7 16.89a1 1 0 1 0 1.41 1.41L12 13.41l4.89 4.89a1 1 0 0 0 1.41-1.41L13.41 12l4.89-4.89c.38-.38.38-1.02 0-1.4z"/></svg>`;
+const ms=(n,fill)=>`<span class="ms" aria-hidden="true"${fill?` style="font-variation-settings:'FILL' 1,'opsz' 20"`:''}>${n}</span>`;
+let drawerOpen=true;
+let ctaMode="always";
+/* Состояния, где список живой: прокрутка подгружает следующую страницу */
+const LIVE=new Set(["list","toggle","cached","poll","removal","ws","perm"]);
+
+function row(n,i,dis){
+  const d=dis?'disabled':'', T=TYPES[n.k];
+  /* Удаление — X в шапке у каждого уведомления, кнопки Dismiss нет. CTA — по CORE-3840, у типа без CTA кнопки нет */
+  return `<div class="row${n.u?'':' read'}" data-i="${i}" data-id="${n.id}" tabindex="0">${n.u?'<span class="dot"></span>':''}
+   <div class="hd"><span class="title">${n.t}</span><span class="meta"><time>${n.time}</time><button class="chev" aria-expanded="false" aria-label="Expand" tabindex="-1" hidden>${chevSvg}</button><button class="x" aria-label="Remove notification" data-tip="Remove" ${d}>${xSvg}</button></span></div>
+   <p class="clamp">${n.p}</p>${T.cta?`<div class="acts"><button class="b blue" ${d}>${T.cta}</button></div>`:''}</div>`;
+}
+/* Первая страница — 10 последних (ADR 6), остальные догружаются прокруткой */
+function firstPage(){
+  const live=ws().items.filter(n=>!n.del);
+  live.forEach((n,i)=>n.shown=i<PAGE);
+  return live.slice(0,PAGE);
+}
+function groups({imp,oth,tail="",dis=false}={}){
+  /* ТЕСТ: в Important только 3 самых новых важных, остальные важные уходят в Other по времени */
+  if(!imp){const L=firstPage(); const top=L.filter(n=>TYPES[n.k].g==="I").slice(0,TOP); imp=top; oth=L.filter(n=>!top.includes(n));}
+  const hid=a=>a.length?'':' style="display:none" data-hidden="1"';
+  return `<div class="sec"${hid(imp)}>Important</div><div class="list">${imp.map((n,i)=>row(n,i,dis)).join("")}</div>
+   <div class="sec other${imp.length?'':' first'}"${hid(oth)}>Other</div><div class="list">${oth.map((n,i)=>row(n,"o"+i,dis)).join("")}${tail}</div>`;
+}
+const skel=()=>`<div class="sec">Important</div><div class="list">${[0,1,2].map(()=>`<div class="skrow"><div class="sk" style="width:48%"></div><div class="sk" style="width:84%"></div><div class="sk" style="width:62%"></div></div>`).join("")}</div>`;
+function drawer(body,{clearOff=false,banner=""}={}){
+  return `<div class="drawer${drawerOpen?' open':''}" role="dialog" aria-label="Notifications" id="nc"><div class="d-head"><h3>Notifications</h3><button class="clear" ${clearOff?'disabled':''}>Clear all</button></div>${banner}<div class="d-body">${body}<div class="fade"></div></div></div>`;
+}
+/* Шапка — Figma Header 16980:22822 */
+const NAV=["phonelink","route","clinical_notes","extension","group","help","handshake","history","account_balance_wallet","settings"];
+function screen(dot){
+  const rows=["Profile 1|Chrome · Windows","Facebook ads 03|Stealthfox","Amazon EU|Chrome · macOS","Mobile 12|Android","Shopify test|Chrome","Google ads|Chrome · Linux","TikTok 07|Mobile","Marketplace 4|Chrome","Etsy shop|Chrome · Windows"]
+    .map(r=>{const[a,b]=r.split("|");return `<div class="trow"><b>${a}</b>${b}</div>`}).join("");
+  return `<div class="topbar"><div class="brand"><span class="logo">multilogin</span><span class="vline"></span><div class="navi">${NAV.map((n,i)=>`<span class="${i?'':'on'}">${ms(n)}</span>`).join("")}</div></div>
+   <div class="right"><div class="ad">AD SPACE (BANNER 300x40)</div>
+    <button class="ibtn extra" title="Classic Filled">${ms("forum",1)}</button><button class="ibtn extra" title="Support">${ms("support_agent")}</button><button class="ibtn extra" title="Feedback">${ms("feedback")}</button>
+    <button class="ibtn bell${drawerOpen?' on':''}" title="Notifications" aria-haspopup="dialog" aria-controls="nc" aria-expanded="${drawerOpen}">${bellSvg}${dot?'<span class="reddot"></span>':''}</button>
+    <button class="profile" aria-haspopup="menu" aria-expanded="false" title="Workspace: ${ws().name}"><i></i>${ms("keyboard_arrow_down")}</button></div></div>
+   <div class="content"><div class="side">${'<div></div>'.repeat(9)}</div><div class="table">${rows}</div></div>`;
+}
+const centerBlock=(msg,hint,btn)=>`<div class="center"><div class="msg">${msg}</div>${hint?`<div class="hint">${hint}</div>`:''}${btn?`<button class="b blue">${btn}</button>`:''}</div>`;
+const banner=(html,spin,warn,cls="")=>`<div class="banner${warn?' warn':''}${cls?' '+cls:''}"><i class="st"></i><div class="msg2">${spin?'<span class="spin"></span>':''}<span>${html}</span></div></div>`;
+
+function render(){
+  if($("#nav")) $("#nav").innerHTML=STATES.map(s=>s.g?`<div class="group-label">${s.g}</div>`:`<button class="state-btn ${s.id===cur?'active':''}" data-id="${s.id}">${s.name}<small>${s.sub}</small></button>`).join("");
+  document.querySelectorAll(".state-btn").forEach(b=>b.onclick=()=>{cur=b.dataset.id;seed();curWs=STATES.find(x=>x.id===cur).ws||"w1";render()});
+  const s=STATES.find(x=>x.id===cur);
+  if($("#note")) $("#note").innerHTML=`<h2>${s.h}<span class="tag ${s.fig?'figma':'prop'}">${s.fig?'in Figma':'proposal, built from design elements'}</span></h2><ul>${s.li.map(l=>`<li>${l}</li>`).join("")}</ul><div class="src">Source: ${s.src}</div>`;
+  drawerOpen=cur!=="toggle"&&cur!=="ws";
+  renderApp();
+  if(cur==="remove"||cur==="rate") animate(cur);
+  if(cur==="ws") openMenu();
+  if(cur==="perm"){ const r=$('#app .row[data-i="0"]'); if(r) ctaClick(r); }
+}
+/* Экран для текущего состояния и текущего workspace; drawerOpen не трогает — переключение workspace перерисовывает без открытия */
+function renderApp(){
+  let d,dot=unreadCount()>0;
+  switch(cur){
+    case "list": case "cached": case "poll": case "removal": case "toggle": case "ws": case "perm": case "remove": case "rate":
+      d=ws().items.some(n=>!n.del)?drawer(groups()):drawer(centerBlock("No recent notifications"),{clearOff:true}); break;
+    case "empty": d=drawer(centerBlock("No recent notifications"),{clearOff:true}); dot=false; break;
+    case "skeleton": d=drawer(skel(),{clearOff:true}); break;
+    case "more": d=drawer(groups({tail:`<div class="foot"><span class="spin"></span>Loading</div>`})); break;
+    case "moreErr": d=drawer(groups({tail:`<div class="foot err"><span>Couldn't load notifications.</span><button class="b blue retry">Retry</button></div>`})); break;
+    case "err": d=drawer(centerBlock("Couldn't load notifications",null,"Try again"),{clearOff:true}); dot=false; break;
+    case "offline": d=drawer(groups({dis:true}),{clearOff:true,banner:banner("<b>No internet connection</b>Showing saved notifications. Trying to reconnect…",true,true)}); break;
+    case "offlineEmpty": d=drawer(centerBlock("No internet connection","Trying to reconnect…"),{clearOff:true}); dot=false; break;
+    case "expand": d=drawer(groups({imp:IMP_LONG.filter(n=>!n.del),oth:OTH_LONG.filter(n=>!n.del)})); break;
+  }
+  $("#app").innerHTML=screen(dot)+d;
+  $("#app").style.width=width+"px";
+  $("#app").classList.toggle("mode-exp",ctaMode==="expanded");
+  markCollapsible(); updateFade(); wsInfo();
+}
+function wsInfo(){
+  const el=$("#wsinfo"); if(!el) return; const w=ws();
+  el.textContent=`${w.name} · ${w.role} · unread_count ${unreadCount()}`;
+}
+/* Меню workspace (proposal): аватар со стрелкой */
+function openMenu(){
+  const app=$("#app"), p=app.querySelector(".profile"); if(!p||app.querySelector(".wsmenu")) return;
+  app.insertAdjacentHTML("beforeend",`<div class="wsmenu" role="menu"><div class="wm-h">Workspaces</div>${WS.map(w=>`<button role="menuitemradio" aria-checked="${w.id===curWs}" data-ws="${w.id}"><span class="wn">${w.name}<small>${w.role}</small></span>${ms("check")}</button>`).join("")}</div>`);
+  p.classList.add("on"); p.setAttribute("aria-expanded","true");
+}
+function closeMenu(){
+  const m=$("#app .wsmenu"); if(m) m.remove();
+  const p=$("#app .profile"); if(p){p.classList.remove("on");p.setAttribute("aria-expanded","false")}
+}
+/* Смена workspace: drawer закрыт, точка сразу по unread_count нового workspace (UI-4383 AC5) */
+function switchWs(id){
+  closeMenu(); if(id===curWs) return;
+  curWs=id; drawerOpen=false; renderApp();
+}
+/* Открытие и закрытие drawer */
+function setDrawer(open){
+  drawerOpen=open;
+  const dr=document.querySelector("#app .drawer"), bell=document.querySelector("#app .bell");
+  if(!dr) return;
+  if(!open){ document.querySelectorAll("#app .row.open").forEach(r=>setOpen(r,false)); document.querySelectorAll("#app .banner.perm").forEach(b=>b.remove()); }
+  dr.classList.toggle("open",open); bell.classList.toggle("on",open); bell.setAttribute("aria-expanded",open);
+  if(open) updateFade();
+}
+function updateFade(){
+  const b=document.querySelector("#app .d-body"); if(!b) return;
+  b.classList.toggle("at-end",b.scrollTop+b.clientHeight>=b.scrollHeight-2);
+}
+function showBellDot(){
+  const bell=document.querySelector("#app .bell"); if(!bell) return;
+  let rd=bell.querySelector(".reddot");
+  if(rd&&rd.classList.contains("out")){rd.remove();rd=null}
+  if(!rd) bell.insertAdjacentHTML("beforeend",'<span class="reddot"></span>');
+}
+/* Точка на колокольчике — только по unread_count, а не по загруженным строкам */
+function refreshDot(){ if(unreadCount()>0) showBellDot(); else hideBellDot(); wsInfo(); }
+const itemOf=r=>REG.get(r.dataset.id);
+/* Входящее уведомление во время работы: в открытом drawer — сверху своей группы, drawer не закрывается */
+const ARRIVE_OWNER=[["RENEWAL_FAILED","Plan renewal failed","We couldn't charge your card. Update your payment method to keep Pro 100."],["INVITE_ACCEPTED","mark@acme.io joined the workspace","Your invitation was accepted."]];
+const ARRIVE_MEMBER=[["MEMBER_PERMISSIONS_CHANGED","Your permissions changed","The workspace owner updated your role. Some actions may look different now."],["LOW_PROXY_TRAFFIC","Multilogin proxy traffic running low","Less than 100 MB left. Buy more traffic to keep using Multilogin proxies."]];
+let arrivals=0;
+function incoming(){
+  const body=document.querySelector("#app .d-body"); if(!body) return;
+  const pool=ws().role==="Member"?ARRIVE_MEMBER:ARRIVE_OWNER, a=pool[arrivals++%pool.length];
+  const n=mk(a[0],1,a[1],a[2],"Now"); n.shown=true;
+  (cur==="expand"?IMP_LONG:ws().items).unshift(n);
+  if(!body.querySelector(".list")){
+    body.innerHTML=groups({imp:[],oth:[]})+'<div class="fade"></div>';
+    const c=document.querySelector("#app .clear"); if(c) c.disabled=false;
+  }
+  const lists=body.querySelectorAll(".list"), list=TYPES[n.k].g==="I"?lists[0]:lists[1];
+  list.insertAdjacentHTML("afterbegin",row(n,"n"+arrivals,false));
+  /* ТЕСТ: четвёртое важное уходит наверх Other */
+  const imps=lists[0].querySelectorAll(".row"); if(imps.length>TOP) lists[1].insertAdjacentElement("afterbegin",imps[imps.length-1]);
+  const r=list.firstElementChild; if(drawerOpen) r.classList.add("arrive");
+  afterChange(); markCollapsible(); refreshDot(); updateFade();
+}
+/* Следующая страница при прокрутке до конца (UI-4972): строки уходят в свои группы */
+let loading=false;
+function loadMore(force){
+  if(loading||(!force&&!LIVE.has(cur))||!moreLeft()) return;
+  const body=$("#app .d-body"); if(!body) return;
+  const lists=body.querySelectorAll(".list"); if(lists.length<2) return;
+  loading=true;
+  body.querySelectorAll(".foot").forEach(f=>f.remove());
+  lists[1].insertAdjacentHTML("beforeend",`<div class="foot"><span class="spin"></span>Loading</div>`);
+  setTimeout(()=>{
+    loading=false;
+    const f=body.querySelector(".foot"); if(f) f.remove();
+    const next=ws().items.filter(n=>!n.del&&!n.shown).slice(0,PAGE);
+    next.forEach(n=>{n.shown=true;lists[1].insertAdjacentHTML("beforeend",row(n,"m"+n.id,false))}); /* ТЕСТ: старые — всегда в Other */
+    afterChange(); markCollapsible(); updateFade();
+  },700);
+}
+/* Раскрываемые — только те, чей текст не помещается в 2 строки */
+function markCollapsible(){
+  document.querySelectorAll("#app .row").forEach(r=>{
+    if(r.classList.contains("open")) return;
+    const p=r.querySelector("p"); if(!p) return;
+    const more=p.scrollHeight>p.clientHeight+1;
+    r.classList.toggle("collapsible",more);
+    const c=r.querySelector(".chev"); if(c) c.hidden=!more;
+  });
+}
+function markRead(r){
+  r.classList.add("read");
+  const dt=r.querySelector(".dot"); if(dt) dt.remove();
+  const n=itemOf(r); if(n) n.u=0;
+  refreshDot();
+}
+/* CTA: право проверяется в момент клика (UI-4385 edge). Нет права — действие не выполняется, в drawer предупреждение с текстом UI-4385 */
+function ctaClick(r){
+  const n=itemOf(r); if(!n) return;
+  const T=TYPES[n.k];
+  markRead(r);
+  if(!can(T.perm)){
+    document.querySelectorAll("#app .banner.perm").forEach(b=>b.remove());
+    $("#app .d-head").insertAdjacentHTML("afterend",banner("<b>You don't have access to billing</b>Ask your workspace owner to complete this action.",false,true,"perm"));
+    return;
+  }
+  setDrawer(false);
+  const app=$("#app"); app.querySelectorAll(".toast").forEach(t=>t.remove());
+  app.insertAdjacentHTML("beforeend",`<div class="toast">${banner(`<b>${T.cta}</b>Opens ${T.to} (prototype: CORE-3840 target)`,false,false,"info")}</div>`);
+  const t=app.querySelector(".toast"); t.addEventListener("animationend",()=>t.remove(),{once:true});
+}
+function setOpen(r,open){
+  const p=r.querySelector("p"), c=r.querySelector(".chev");
+  if(open){
+    const h0=p.clientHeight; p.classList.remove("clamp");
+    const h1=p.scrollHeight; p.style.maxHeight=h0+"px"; p.offsetHeight; p.style.maxHeight=h1+"px";
+    p.addEventListener("transitionend",()=>{if(r.classList.contains("open")) p.style.maxHeight="none"},{once:true});
+  }else{
+    p.style.maxHeight=p.scrollHeight+"px"; p.offsetHeight; p.style.maxHeight="40px";
+    p.addEventListener("transitionend",()=>{if(!r.classList.contains("open")){p.classList.add("clamp");p.style.maxHeight=""}},{once:true});
+  }
+  r.classList.toggle("open",open);
+  if(c){c.setAttribute("aria-expanded",open);c.setAttribute("aria-label",open?"Collapse":"Expand")}
+}
+function activate(r){
+  if(r.classList.contains("collapsible")){
+    const open=!r.classList.contains("open");
+    if(open) document.querySelectorAll("#app .row.open").forEach(o=>{if(o!==r) setOpen(o,false)});
+    setOpen(r,open);
+    if(open) markRead(r);
+  } else markRead(r);
+}
+/* X: строка схлопывается, соседние подъезжают; пустая секция прячет заголовок; пусто везде — empty state */
+function removeRow(r){
+  if(r.classList.contains("removing")) return;
+  const n=itemOf(r); if(n){n.del=1; refreshDot();}
+  const next=r.nextElementSibling&&r.nextElementSibling.classList.contains("row")?r.nextElementSibling:null;
+  /* Последнее уведомление не схлопываем: оно гаснет, и drawer сразу перетекает в empty state без провала по высоте */
+  if(document.querySelectorAll("#app .d-body .row:not(.removing)").length===1&&!moreLeft()){
+    r.classList.add("removing"); Object.assign(r.style,{transition:"opacity .2s ease,transform .2s ease",opacity:"0",transform:"translateX(12px)"});
+    const secs=document.querySelectorAll("#app .d-body .sec"); secs.forEach(s=>{s.style.transition="opacity .2s ease";s.style.opacity="0"});
+    setTimeout(()=>{const c=document.querySelector("#app .clear"); showEmpty(); if(c) c.focus()},reduced()?0:200);
+    return;
+  }
+  const fade=reduced()?0:180, collapse=reduced()?0:210;
+  r.classList.add("removing"); Object.assign(r.style,{opacity:"0",transform:"translateX(12px)"});
+  /* Последняя строка группы: заголовок группы уходит вместе с ней, без скачка после */
+  const list=r.closest(".list"), sec=list&&list.previousElementSibling&&list.previousElementSibling.classList.contains("sec")?list.previousElementSibling:null;
+  const groupEmpties=sec&&!list.querySelector(".row:not(.removing)");
+  if(groupEmpties) sec.classList.add("leaving");
+  setTimeout(()=>{
+    r.style.height=r.offsetHeight+"px"; r.classList.add("collapsing");
+    if(groupEmpties){ sec.style.height=sec.offsetHeight+"px"; sec.classList.add("collapsing"); }
+    r.offsetHeight;
+    Object.assign(r.style,{height:"0px",paddingTop:"0",paddingBottom:"0",borderBottomWidth:"0"});
+    if(groupEmpties){
+      Object.assign(sec.style,{height:"0px",marginTop:"0",marginBottom:"0"});
+      const other=document.querySelector("#app .sec.other");
+      if(!sec.classList.contains("other")&&other) other.classList.add("first");
+    }
+    setTimeout(()=>{const f=r.contains(document.activeElement); r.remove(); afterChange(); if(f&&next) next.focus();
+      if(!document.querySelector("#app .d-body .row")&&moreLeft()) loadMore(true); },collapse);
+  },fade);
+}
+function afterChange(){
+  document.querySelectorAll("#app .list").forEach(l=>{const s=l.previousElementSibling; if(!s||!s.classList.contains("sec")) return;
+    if(l.querySelector(".row")){ if(s.dataset.hidden){ s.removeAttribute("style"); s.classList.remove("leaving","collapsing"); delete s.dataset.hidden; } }
+    else if(!s.dataset.hidden){ s.style.display="none"; s.dataset.hidden="1"; }
+  });
+  const imp=document.querySelector("#app .sec:not(.other)"), other=document.querySelector("#app .sec.other");
+  if(imp&&other) other.classList.toggle("first",!!imp.dataset.hidden);
+  if(!document.querySelector("#app .d-body .row")&&!moreLeft()&&!loading) showEmpty();
+  refreshDot();
+}
+const reduced=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+function hideBellDot(){
+  const rd=document.querySelector("#app .reddot"); if(!rd||rd.classList.contains("out")) return;
+  if(reduced()){rd.remove();return}
+  rd.classList.add("out"); rd.addEventListener("animationend",()=>rd.remove(),{once:true});
+}
+/* Высота body плавно переходит от списка к empty state, empty state проявляется */
+function showEmpty(){
+  const body=document.querySelector("#app .d-body"); if(!body) return;
+  const c=document.querySelector("#app .clear"); if(c) c.disabled=true;
+  refreshDot();
+  const h0=body.getBoundingClientRect().height;
+  body.classList.remove("clearing"); body.innerHTML=centerBlock("No recent notifications");
+  if(reduced()) return;
+  body.querySelector(".center").classList.add("appear");
+  const h1=body.getBoundingClientRect().height; /* естественная высота empty state, до фиксации */
+  body.style.height=h0+"px"; body.classList.add("shrinking"); body.offsetHeight; body.style.height=h1+"px";
+  const done=()=>{body.classList.remove("shrinking"); body.style.height=""};
+  body.addEventListener("transitionend",e=>{if(e.target===body) done()},{once:true});
+  setTimeout(done,450);
+}
+/* Clear all: строки уходят каскадом сверху вниз, затем сжатие к empty state.
+   DELETE /notification-center чистит весь workspace, включая не загруженные — unread_count становится 0 */
+function clearAll(){
+  const body=document.querySelector("#app .d-body"); if(!body||!body.querySelector(".row")||body.classList.contains("clearing")) return;
+  src().forEach(n=>n.del=1);
+  const c=document.querySelector("#app .clear"); if(c) c.disabled=true;
+  if(reduced()){showEmpty();return}
+  const items=[...body.querySelectorAll(".sec,.row,.foot")].filter(el=>el.getBoundingClientRect().bottom>body.getBoundingClientRect().top&&el.getBoundingClientRect().top<body.getBoundingClientRect().bottom);
+  const step=Math.min(35,180/Math.max(items.length,1));
+  items.forEach((el,i)=>el.style.transitionDelay=(i*step)+"ms");
+  body.classList.add("clearing");
+  setTimeout(showEmpty,220+items.length*step);
+}
+function initApp(){
+  const app=$("#app");
+  app.addEventListener("click",e=>{
+    const wsb=e.target.closest(".wsmenu button"); if(wsb){ switchWs(wsb.dataset.ws); return; }
+    if(e.target.closest(".profile")){ if(drawerOpen) setDrawer(false); $("#app .wsmenu")?closeMenu():openMenu(); return; }
+    if(!e.target.closest(".wsmenu")) closeMenu();
+    if(e.target.closest(".bell")){ setDrawer(!drawerOpen); return; }
+    if(!e.target.closest(".drawer")){ if(drawerOpen) setDrawer(false); return; }
+    const c=e.target.closest(".clear"); if(c){ if(!c.disabled) clearAll(); return; }
+    if(e.target.closest(".retry")){ loadMore(true); return; }
+    const r=e.target.closest(".row"); if(!r) return;
+    const x=e.target.closest(".x"); if(x){ if(!x.disabled) removeRow(r); return; }
+    const b=e.target.closest(".b");
+    if(b){ if(!b.disabled) ctaClick(r); return; }
+    activate(r);
+  });
+  app.addEventListener("scroll",e=>{if(e.target.classList&&e.target.classList.contains("d-body")){ updateFade();
+    const b=e.target; if(b.scrollTop+b.clientHeight>=b.scrollHeight-24) loadMore(); }},true);
+  document.addEventListener("keydown",e=>{
+    if(e.key!=="Escape") return;
+    if($("#app .wsmenu")){closeMenu();const p=$("#app .profile");if(p)p.focus();return}
+    if(drawerOpen&&document.querySelector("#app .drawer")){setDrawer(false);const b=document.querySelector("#app .bell");if(b)b.focus()}
+  });
+  app.addEventListener("keydown",e=>{
+    const r=e.target.classList&&e.target.classList.contains("row")?e.target:null;
+    if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();activate(r)}
+  });
+}
+function animate(kind){
+  const el=$('#app .row[data-i="1"]'); if(!el) return;
+  setTimeout(()=>el.classList.add("gone"),600);
+  setTimeout(()=>{
+    el.classList.remove("gone"); el.classList.add("back");
+    const html=kind==="rate"?"<b>Too many requests</b>Try again in a few minutes.":"<b>Something went wrong</b>Try again in a moment.";
+    $("#app .d-head").insertAdjacentHTML("afterend",banner(html,false,kind==="rate"));
+  },1600);
+}
+$("#w").oninput=e=>{width=+e.target.value;$("#wv").textContent=width;$("#app").style.width=width+"px";markCollapsible()};
+$("#replay").onclick=()=>{seed();curWs=STATES.find(x=>x.id===cur).ws||"w1";render()};
+$("#incoming").onclick=incoming;
+$("#cta").onchange=e=>{ctaMode=e.target.value;$("#app").classList.toggle("mode-exp",ctaMode==="expanded")};
+const qp=new URLSearchParams(location.search);
+if(qp.get("capture")){ /* ?capture=<state id>: only the app screen, for screenshots */
+  cur=qp.get("capture"); width=+(qp.get("w")||1280); curWs=qp.get("ws")||(STATES.find(x=>x.id===cur)||{}).ws||"w1";
+  document.body.innerHTML='<div class="app" id="app" style="border:none;border-radius:0;height:760px"></div>';
+  document.body.style.background="#fff"; ctaMode=qp.get("cta")||"always"; initApp(); render();
+} else {
+  width=Math.max(360,Math.min(1280,Math.floor($(".stage").clientWidth/10)*10));
+  $("#w").value=width;$("#wv").textContent=width;
+  initApp(); render();
+}
+</script>
+</body>
+</html>

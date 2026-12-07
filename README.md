@@ -18,3 +18,5 @@ Visuals follow Figma › Notification center and UI KIT 2025. States marked "pro
 ## Temporary test, not approved
 
 [Two scroll areas](https://kozyon.github.io/mlx-bell-notifications/two-scrolls.html): Important and Other scroll separately, as in Figma 16980:26521
+
+[Top 3 Important](https://kozyon.github.io/mlx-bell-notifications/top3.html): only 3 newest important notifications in Important, the rest in Other
