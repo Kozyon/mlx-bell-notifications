@@ -107,7 +107,9 @@ main{padding:20px 24px;min-width:0}
 /* Tooltip из UI KIT 19855:1532: #424141, r6, 4/6, 14/20 Medium белый */
 .x[data-tip]:hover::after{content:attr(data-tip);position:absolute;top:50%;right:calc(100% + 6px);transform:translateY(-50%);background:#424141;color:#fff;font-size:14px;line-height:20px;font-weight:500;padding:4px 6px;border-radius:6px;white-space:nowrap;pointer-events:none;z-index:5;backdrop-filter:blur(8px)}
 .x:disabled{opacity:.4;cursor:default}
-.row.removing{overflow:hidden;transition:height .2s ease,opacity .2s ease,padding .2s ease}
+/* Удаление в две фазы: строка целиком гаснет, и только потом схлопывается высота — текст не обрезается на глазах */
+.row.removing{transition:opacity .18s ease,transform .18s ease}
+.row.removing.collapsing{overflow:hidden;transition:height .2s ease,padding .2s ease,border-width .2s ease}
 /* Переход к пустому drawer: строки уходят каскадом, высота плавно сжимается, empty state проявляется */
 .d-body.clearing .row,.d-body.clearing .sec,.d-body.clearing .foot{transition:opacity .22s ease,transform .22s ease;opacity:0;transform:translateX(12px)}
 .d-body.shrinking{flex:none;overflow:hidden;transition:height .32s cubic-bezier(.2,.7,.3,1)}
@@ -408,9 +410,13 @@ function removeRow(r){
     setTimeout(()=>{const c=document.querySelector("#app .clear"); showEmpty(); if(c) c.focus()},reduced()?0:200);
     return;
   }
-  r.style.height=r.offsetHeight+"px"; r.classList.add("removing"); r.offsetHeight;
-  Object.assign(r.style,{height:"0px",paddingTop:"0",paddingBottom:"0",opacity:"0",borderBottomWidth:"0"});
-  setTimeout(()=>{const f=r.contains(document.activeElement); r.remove(); afterChange(); if(f&&next) next.focus()},220);
+  const fade=reduced()?0:180, collapse=reduced()?0:210;
+  r.classList.add("removing"); Object.assign(r.style,{opacity:"0",transform:"translateX(12px)"});
+  setTimeout(()=>{
+    r.style.height=r.offsetHeight+"px"; r.classList.add("collapsing"); r.offsetHeight;
+    Object.assign(r.style,{height:"0px",paddingTop:"0",paddingBottom:"0",borderBottomWidth:"0"});
+    setTimeout(()=>{const f=r.contains(document.activeElement); r.remove(); afterChange(); if(f&&next) next.focus()},collapse);
+  },fade);
 }
 function afterChange(){
   document.querySelectorAll("#app .list").forEach(l=>{const s=l.previousElementSibling; if(s&&s.classList.contains("sec")) s.style.display=l.querySelector(".row")?"":"none"});
