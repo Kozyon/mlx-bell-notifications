@@ -79,6 +79,9 @@ main{padding:20px 24px;min-width:0}
 .list{padding:0 16px}
 .row{position:relative;padding:12px 0 12px 8px;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:none}
+/* Прочитанное уведомление: текст слегка приглушён (решение 07-12), CTA и X без изменений */
+.row .title,.row p{transition:opacity .25s ease}
+.row.read .title,.row.read p{opacity:.65}
 /* Точка непрочитанного увеличена с 5 до 8 px (решение 07-12), центр по строке заголовка */
 .row .dot{position:absolute;left:-5px;top:18px;width:8px;height:8px;border-radius:50%;background:var(--blue)}
 .row .hd{display:flex;justify-content:space-between;gap:8px}
@@ -213,7 +216,7 @@ const OLDER_OTH=[
 const STATES=[
   {g:"In Figma"},
   {id:"list",name:"List",sub:"Important / Other, CTA, X on every item",fig:1,h:"Open drawer with notifications",
-   li:["500 px, below the top bar, 16 px from the right edge, overlays the content, no scrim. Height hugs the content, up to the bottom of the window minus 16 px.","Rows are separated by a #F1EDED line; unread has an 8 px blue dot on the left (5 px in Figma). CTA is a light blue button. Clear all uses the main text colour, not the accent blue.","Every notification has an X next to the time; it removes the notification. Figma shows a red Dismiss button next to the CTA — replaced by the X (decision 07-12). Details in “X and Clear all”.","Click a row to mark it read. The Figma texts fit in 2 lines, so nothing expands here — see “Collapsed / expanded”."],
+   li:["500 px, below the top bar, 16 px from the right edge, overlays the content, no scrim. Height hugs the content, up to the bottom of the window minus 16 px.","Rows are separated by a #F1EDED line; unread has an 8 px blue dot on the left (5 px in Figma). CTA is a light blue button. Clear all uses the main text colour, not the accent blue. A read notification has its title and text at 65% opacity.","Every notification has an X next to the time; it removes the notification. Figma shows a red Dismiss button next to the CTA — replaced by the X (decision 07-12). Details in “X and Clear all”.","Click a row to mark it read. The Figma texts fit in 2 lines, so nothing expands here — see “Collapsed / expanded”."],
    src:"Figma 21115:191875, 24128:4479 · UI-4384 AC1–AC7"},
   {id:"toggle",name:"Open and close",sub:"bell, click outside, Esc",h:"Opening and closing the drawer",
    li:["Click on the bell opens the drawer on the right, below the top bar. Click on the bell again or anywhere outside the drawer closes it. The bell has a 2 px blue outline while the drawer is open, as in Figma.",
@@ -277,7 +280,7 @@ let ctaMode="always";
 function row(n,i,dis){
   const d=dis?'disabled':'';
   /* Удаление — X в шапке у каждого уведомления, кнопки Dismiss нет */
-  return `<div class="row" data-i="${i}" tabindex="0">${n.u?'<span class="dot"></span>':''}
+  return `<div class="row${n.u?'':' read'}" data-i="${i}" tabindex="0">${n.u?'<span class="dot"></span>':''}
    <div class="hd"><span class="title">${n.t}</span><span class="meta"><time>${n.time}</time><button class="chev" aria-expanded="false" aria-label="Expand" tabindex="-1" hidden>${chevSvg}</button><button class="x" aria-label="Remove notification" data-tip="Remove" ${d}>${xSvg}</button></span></div>
    <p class="clamp">${n.p}</p>${n.cta?`<div class="acts"><button class="b blue" ${d}>${n.cta}</button></div>`:''}</div>`;
 }
@@ -369,6 +372,7 @@ function markCollapsible(){
   });
 }
 function markRead(r){
+  r.classList.add("read");
   const dt=r.querySelector(".dot"); if(dt) dt.remove();
   if(!document.querySelector("#app .drawer .dot")) hideBellDot();
 }
