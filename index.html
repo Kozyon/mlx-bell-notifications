@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bell drawer states</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Токены взяты из Figma Design, страница Notification center (16157-29224), кадр 21115:191875 */
+:root{
+  --topbar:#EAEDF3; --white:#FFFFFF; --text:#1D192B; --section:#817E7E; --time:#939090;
+  --clear-off:#ADA9A9; --line:#F1EDED; --blue:#055FF0; --blue-bg:#F0F6FF; --alert:#373535; --st-fail:#F04438; --st-warn:#F79009; --st-info:#3381FF;
+  --red:#B32318; --red-bg:#FEE4E2; --scroll:#E0DBDB; --skel:#F1EDED;
+  --shadow:0 4px 10px rgba(32,33,44,.10),0 0 2px rgba(32,33,44,.10);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--text);background:#F7F7F9;font-size:14px}
+.shell{display:grid;grid-template-columns:300px 1fr;min-height:100vh}
+aside.nav{background:#fff;border-right:1px solid var(--line);padding:20px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+aside.nav h1{font-size:18px;font-weight:600;margin:0 0 4px}
+aside.nav .sub{color:var(--section);font-size:12px;margin-bottom:12px;line-height:1.4}
+.state-btn{display:block;width:100%;text-align:left;border:1px solid transparent;background:none;padding:8px 10px;border-radius:6px;font:inherit;color:var(--text);cursor:pointer;margin-bottom:2px}
+.state-btn:hover{background:#F4F5F8}
+.state-btn.active{background:var(--blue-bg);border-color:#C9DBFC;color:var(--blue);font-weight:500}
+.state-btn small{display:block;color:var(--section);font-weight:400;font-size:12px}
+.group-label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--section);margin:16px 0 6px}
+main{padding:20px 24px;min-width:0}
+.toolbar{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.toolbar label{font-size:13px;color:var(--section);display:flex;gap:8px;align-items:center}
+.toolbar input[type=range]{width:220px}
+.tbtn{height:36px;padding:0 12px;border-radius:8px;border:1px solid #DCDDE3;background:#fff;font:inherit;cursor:pointer}
+.note{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:16px;max-width:1100px}
+.note h2{font-size:16px;margin:0 0 6px;font-weight:600}
+.note ul{margin:6px 0 0;padding-left:18px;line-height:1.55}
+.note .src{color:var(--section);font-size:12px;margin-top:8px}
+.tag{display:inline-block;font-size:11px;padding:2px 6px;border-radius:4px;margin-left:6px;vertical-align:middle;font-weight:500}
+.tag.figma{background:var(--blue-bg);color:var(--blue)}
+.tag.prop{background:#FFF4E5;color:#9A5B00}
+.stage{overflow:auto;padding-bottom:12px}
+
+/* ===== Экран приложения (кадр 16980:39548) ===== */
+.app{position:relative;height:760px;background:var(--topbar);border-radius:10px;overflow:hidden;border:1px solid #DCDDE3;margin:0 auto}
+.topbar{height:56px;display:flex;align-items:center;justify-content:space-between;padding:8px 16px;gap:10px}
+.brand{background:#fff;border-radius:8px;height:40px;display:flex;align-items:center;gap:16px;padding:0 16px;min-width:0;overflow:hidden}
+.logo{font-weight:600;white-space:nowrap}
+.vline{width:1px;height:16px;background:#DCDDE3}
+.ws{color:var(--section);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.right{display:flex;gap:8px;align-items:center;flex-shrink:0}
+.invite{width:300px;height:40px;border-radius:6px;background:#fff;opacity:.6}
+.ibtn{width:40px;height:40px;background:#fff;border-radius:6px;display:grid;place-items:center;position:relative;border:none;cursor:pointer;transition:box-shadow .16s ease}
+.ibtn:focus-visible{outline:none;box-shadow:0 0 0 2px #C9DBFC}
+.ibtn.on{box-shadow:0 0 0 2px var(--blue)}
+/* Figma 16980:22860: 6 px #D92D20, обводка 2 px белая снаружи, x23 y11 */
+.reddot{position:absolute;top:9px;left:21px;width:10px;height:10px;background:#D92D20;border-radius:50%;border:2px solid #fff;pointer-events:none}
+.profile{height:40px;background:#fff;border-radius:6px;padding:0 8px;display:flex;align-items:center;gap:8px}
+.profile i{width:32px;height:32px;border-radius:50%;background:#E0DBDB;display:block}
+.content{display:flex;gap:8px;padding:0 16px 16px;height:calc(100% - 56px)}
+.side{width:270px;flex-shrink:0;background:#fff;border-radius:8px;padding:16px 12px}
+.side div{height:12px;background:var(--line);border-radius:4px;margin-bottom:16px}
+.table{flex:1;background:#fff;border-radius:8px;padding:16px;min-width:0}
+.trow{display:flex;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);color:var(--section);font-size:13px;white-space:nowrap;overflow:hidden}
+.trow b{color:var(--text);font-weight:500;min-width:140px}
+
+/* ===== Drawer (21115:191875) ===== */
+.drawer{position:absolute;top:56px;right:16px;width:min(500px,calc(100% - 32px));max-height:calc(100% - 56px - 16px);
+  background:var(--white);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;padding:16px 0;overflow:hidden}
+.d-head{display:flex;justify-content:space-between;align-items:center;padding:0 16px 12px;flex-shrink:0}
+.d-head h3{font-size:18px;line-height:28px;font-weight:500;margin:0}
+.clear{font:inherit;font-size:14px;line-height:20px;font-weight:500;color:var(--blue);background:none;border:none;padding:0;cursor:pointer}
+.clear:disabled{color:var(--clear-off);cursor:default}
+.d-body{overflow:auto;flex:1;min-height:0}
+.d-body::-webkit-scrollbar{width:12px}.d-body::-webkit-scrollbar-thumb{background:var(--scroll);border-radius:8px;border:4px solid #fff}
+.sec{font-size:16px;line-height:24px;font-weight:500;color:var(--section);padding:0 16px;margin-bottom:4px}
+.sec.other{margin-top:12px}
+.list{padding:0 16px}
+.row{position:relative;padding:12px 0 12px 8px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:none}
+.row .dot{position:absolute;left:-2px;top:20px;width:5px;height:5px;border-radius:50%;background:var(--blue)}
+.row .hd{display:flex;justify-content:space-between;gap:8px}
+.row .title{font-weight:500;line-height:20px}
+.row time{font-size:12px;line-height:18px;font-weight:500;color:var(--time);white-space:nowrap;padding-top:1px}
+.row p{margin:4px 0 0;line-height:20px;max-width:392px;overflow:hidden;transition:max-height .22s ease}
+/* Раскрытие (proposal): текст в 2 строки, шеврон у времени, клик раскрывает */
+.row{cursor:pointer}
+.row:focus-visible{outline:2px solid #C9DBFC;outline-offset:2px;border-radius:6px}
+.row p.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.meta{display:flex;gap:4px;align-items:flex-start;flex-shrink:0}
+.chev{width:20px;height:20px;border:none;background:none;padding:0;cursor:pointer;display:grid;place-items:center;color:var(--section);border-radius:4px;transition:transform .22s ease}
+.chev:hover{background:var(--line);color:var(--text)}
+.chev[hidden]{display:none}
+.row.open .chev{transform:rotate(180deg)}
+.mode-exp .row.collapsible:not(.open) .acts{display:none}
+.mode-exp .row.collapsible.open .acts{animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+/* Удаление (proposal): X у уведомлений без Dismiss, схлопывание строки, Clear all */
+.x{width:20px;height:20px;border:none;background:none;padding:0;cursor:pointer;display:grid;place-items:center;color:var(--section);border-radius:4px;position:relative}
+.x:hover{background:var(--line);color:var(--text)}
+.x:focus-visible,.chev:focus-visible{outline:2px solid #C9DBFC;outline-offset:1px}
+/* Tooltip из UI KIT 19855:1532: #424141, r6, 4/6, 14/20 Medium белый */
+.x[data-tip]:hover::after{content:attr(data-tip);position:absolute;top:50%;right:calc(100% + 6px);transform:translateY(-50%);background:#424141;color:#fff;font-size:14px;line-height:20px;font-weight:500;padding:4px 6px;border-radius:6px;white-space:nowrap;pointer-events:none;z-index:5;backdrop-filter:blur(8px)}
+.x:disabled{opacity:.4;cursor:default}
+.row.has-cta .x{display:none}
+.mode-exp .row.has-cta.collapsible:not(.open) .x{display:grid}
+.row.removing{overflow:hidden;transition:height .2s ease,opacity .2s ease,padding .2s ease}
+/* Переход к пустому drawer: строки уходят каскадом, высота плавно сжимается, empty state проявляется */
+.d-body.clearing .row,.d-body.clearing .sec,.d-body.clearing .foot{transition:opacity .22s ease,transform .22s ease;opacity:0;transform:translateX(12px)}
+.d-body.shrinking{flex:none;overflow:hidden;transition:height .32s cubic-bezier(.2,.7,.3,1)}
+.center.appear{animation:appear .28s ease .12s both}
+@keyframes appear{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.reddot.out{animation:dotout .25s ease forwards}
+@keyframes dotout{to{transform:scale(0);opacity:0}}
+@media (prefers-reduced-motion:reduce){.d-body.clearing *,.d-body.shrinking,.center.appear,.reddot.out,.row.removing{transition:none!important;animation:none!important}}
+.toolbar select{height:32px;border-radius:6px;border:1px solid #DCDDE3;font:inherit;padding:0 8px;background:#fff}
+.acts{display:flex;gap:8px;margin-top:8px}
+.b{height:36px;padding:8px 12px;border-radius:6px;border:none;font:inherit;font-weight:500;line-height:20px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.b.blue{background:var(--blue-bg);color:var(--blue)}
+.b.blue:not(:disabled):hover{background:#DBE9FF}
+.b.red{background:var(--red-bg);color:var(--red)}
+.b.red:not(:disabled):hover{background:#FECDCA} /* красного варианта в UI KIT нет: hover — proposal */
+.b:focus-visible{outline:2px solid #C9DBFC;outline-offset:2px}
+.b:disabled{background:var(--line);color:var(--clear-off);cursor:default}
+.row.gone{display:none}
+.row>*{position:relative;z-index:1}
+.row.back::before{content:"";position:absolute;inset:4px -8px 4px -12px;border-radius:8px;background:var(--red-bg);z-index:0;animation:back 1.4s forwards}
+@keyframes back{0%,40%{opacity:1}100%{opacity:0}}
+
+/* Открытие / закрытие (UI-4383 AC4, FR 2): быстрый выезд из-под top bar, без затемнения.
+   Success criteria UI-4383 — «instant»: 160 мс на открытие, 120 мс на закрытие, контент сразу готов */
+.drawer{transform-origin:top right;transition:opacity .16s cubic-bezier(.2,.7,.3,1),transform .16s cubic-bezier(.2,.7,.3,1),visibility 0s}
+.drawer:not(.open){opacity:0;transform:translateY(-8px) scale(.98);visibility:hidden;pointer-events:none;
+  transition:opacity .12s ease-in,transform .12s ease-in,visibility 0s linear .12s}
+/* Градиент внизу прокрутки (Figma Rectangle 1658: 65 px, #FFF → прозрачный) */
+.fade{position:sticky;bottom:0;height:65px;margin-top:-65px;background:linear-gradient(to top,#fff,rgba(255,255,255,0));pointer-events:none;transition:opacity .15s}
+.d-body.at-end .fade{opacity:0}
+.row.arrive{animation:arrive .32s cubic-bezier(.2,.7,.3,1)}
+@keyframes arrive{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.drawer,.drawer:not(.open),.row.arrive{transition:none!important;animation:none!important}}
+
+/* Пустое состояние (16980:26085): 16/24 500 #817E7E, блок 139 px */
+.center{min-height:139px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:0 16px;text-align:center}
+.center .msg{font-size:16px;line-height:24px;font-weight:500;color:var(--section)}
+.center .hint{font-size:14px;line-height:20px;color:var(--time);margin-top:-8px}
+
+/* Баннер внутри drawer: палитра кнопки Dismiss */
+.banner{margin:0 16px 8px;padding:8px 16px 8px 6px;border-radius:8px;background:var(--alert);color:#fff;display:flex;gap:8px;align-items:stretch;line-height:20px;flex-shrink:0}
+.banner .st{width:4px;border-radius:100px;flex-shrink:0;background:var(--st-fail)}
+.banner.warn .st{background:var(--st-warn)}
+.banner .msg2{display:flex;gap:8px;align-items:flex-start}
+.banner b{font-weight:500;display:block;margin-bottom:2px}
+.banner span{font-size:14px;font-weight:400}
+.banner .spin{margin-top:2px;border-color:rgba(255,255,255,.25);border-top-color:#fff}
+
+/* Скелетон в геометрии строки */
+.skrow{padding:12px 0 12px 8px;border-bottom:1px solid var(--line)}
+.skrow:last-child{border-bottom:none}
+.sk{height:12px;border-radius:4px;background:linear-gradient(90deg,var(--skel) 25%,#FAF8F8 50%,var(--skel) 75%);background-size:200% 100%;animation:sh 1.2s infinite}
+.sk+.sk{margin-top:10px}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.foot{display:flex;justify-content:center;align-items:center;gap:8px;padding:16px 0 4px;color:var(--time);font-weight:500;font-size:12px}
+.foot.err{justify-content:space-between;padding:12px 0 0 8px;color:var(--text);font-size:14px;font-weight:400}
+.spin{width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:rot .8s linear infinite;flex-shrink:0}
+@keyframes rot{to{transform:rotate(360deg)}}
+@media (max-width:900px){.shell{grid-template-columns:1fr}aside.nav{position:static;height:auto}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="nav">
+    <h1>Bell drawer: states</h1>
+    <div class="sub">Question 11. Visuals from Figma “Notification center” (frames 21115:191875, 24128:4479, 16980:25907). Every state is shown inside the drawer only.</div>
+    <div id="nav"></div>
+  </aside>
+  <main>
+    <div class="toolbar">
+      <label>Window width <input id="w" type="range" min="360" max="1440" step="10" value="1280"> <span id="wv">1280</span> px</label>
+      <label>CTA when collapsed <select id="cta"><option value="always">shown</option><option value="expanded">only after expand</option></select></label>
+      <button class="tbtn" id="incoming">New notification arrives</button>
+      <button class="tbtn" id="replay">Replay animation</button>
+    </div>
+    <div class="note" id="note"></div>
+    <div class="stage"><div class="app" id="app"></div></div>
+  </main>
+</div>
+<script>
+/* Тексты и CTA — из кадров Figma 21115:191875 и 24128:4479 */
+const IMP=[
+  {u:1,t:"Plan expired",p:"Renew your plan to restore access to all features.",time:"Now",cta:"Renew plan",dis:1},
+  {u:1,t:"You're out of mobile minutes",p:"Buy more minutes to keep using mobile profiles.",time:"Now",cta:"Buy minutes",dis:1},
+  {u:1,t:"Multilogin proxy traffic running low",p:"Buy more traffic to keep using Multilogin proxies.",time:"Now",cta:"Buy traffic",dis:1},
+  {u:0,t:"Saved card expires soon",p:"Add a valid payment method to avoid interruptions.",time:"06:07"},
+];
+const OTH=[
+  {u:1,t:"Desktop app update required",p:"This app version is no longer supported. Update to continue using Multilogin.",time:"Now"},
+  {u:0,t:"New desktop app version",p:"Update to get the latest improvements.",time:"06:07"},
+];
+/* Длинные тексты — заглушки для проверки раскрытия, не утверждённый копирайт */
+const IMP_LONG=[
+  {u:1,t:"Plan expired",p:"Renew your plan to restore access to all features. Your profiles, proxies and team settings are kept, and access comes back right after the payment goes through.",time:"Now",cta:"Renew plan",dis:1},
+  {u:1,t:"You're out of mobile minutes",p:"Buy more minutes to keep using mobile profiles. Mobile profiles that are running now keep working until you close them, but new ones will not start until you top up.",time:"Now",cta:"Buy minutes",dis:1},
+  {u:1,t:"Multilogin proxy traffic running low",p:"Buy more traffic to keep using Multilogin proxies.",time:"Now",cta:"Buy traffic",dis:1},
+  {u:0,t:"Saved card expires soon",p:"Add a valid payment method to avoid interruptions.",time:"06:07"},
+];
+const OTH_LONG=[
+  {u:1,t:"Desktop app update required",p:"This app version is no longer supported. Update to continue using Multilogin. The update downloads in the background and installs the next time you restart the app.",time:"Now",cta:"Update app"},
+  {u:1,t:"Neue Desktop-App-Version verfügbar",p:"Aktualisiere die App, um die neuesten Verbesserungen zu erhalten. Die neue Version enthält Fehlerbehebungen und Leistungsverbesserungen für deine Browserprofile.",time:"Dec 5, 14:20"},
+];
+const OLDER_OTH=[
+  {u:0,t:"Feature change notice",p:"{feature_name} will be removed or replaced soon.",time:"28 Nov"},
+  {u:0,t:"New browser core version",p:"Update to get the latest improvements.",time:"27 Nov"},
+];
+
+const STATES=[
+  {g:"In Figma"},
+  {id:"list",name:"List",sub:"Important / Other, CTA + Dismiss, X on the rest",fig:1,h:"Open drawer with notifications",
+   li:["500 px, below the top bar, 16 px from the right edge, overlays the content, no scrim. Height hugs the content, up to the bottom of the window minus 16 px.","Rows are separated by a #F1EDED line; unread has a blue dot on the left. CTA is a light blue button, Dismiss is a light red one.","Dismiss sits next to the CTA. Items without a CTA get an X next to the time instead — the X is a proposal, it is not in Figma yet. Details in “Dismiss, X and Clear all”.","Click a row to mark it read. The Figma texts fit in 2 lines, so nothing expands here — see “Collapsed / expanded”."],
+   src:"Figma 21115:191875, 24128:4479 · UI-4384 AC1–AC7"},
+  {id:"toggle",name:"Open and close",sub:"bell, click outside, Esc",h:"Opening and closing the drawer",
+   li:["Click on the bell opens the drawer on the right, below the top bar. Click on the bell again or anywhere outside the drawer closes it. The bell has a 2 px blue outline while the drawer is open, as in Figma.",
+     "Motion (proposal, Figma has no prototype transition): the drawer slides down 8 px from under the top bar and fades in, 160 ms; closing is 120 ms. The story asks for “instant” open/close, so the list is shown at once, without waiting for the animation.",
+     "Opening and closing without clicking a notification leaves it unread, the red dot stays.",
+     "Closing collapses an expanded item and resets the loaded count to 10.",
+     "“New notification arrives” in the toolbar: with the drawer open the item appears at the top of its group without closing the drawer; with the drawer closed only the red dot appears.",
+     "Esc closes the drawer and returns focus to the bell (proposal, not in the stories)."],
+   src:"UI-4383 AC3, AC4, edge · UI-4971 · UI-4972 · FR 2"},
+  {g:"Expand — proposal"},
+  {id:"expand",name:"Collapsed / expanded",sub:"text in 2 lines, click expands",h:"Expand a long notification",
+   li:["Collapsed: title, time and the text clipped to 2 lines with an ellipsis. A chevron next to the time shows the item has more text. Only items whose text does not fit in 2 lines get it.",
+     "A click on the item or the chevron expands it and marks it read: the blue dot goes out. A second click collapses it. One item is open at a time; closing the drawer collapses everything.",
+     "A short item has nothing to expand: a click only marks it read. A CTA click also marks it read. Hover does not.",
+     "Use “CTA when collapsed” in the toolbar to compare: CTA always visible, or CTA only after expand. Dismiss removes the row.",
+     "Keyboard: Tab to the item, Enter or Space expands it. Long texts are placeholders for layout, not approved copy; the last item is German to check long localized strings."],
+   src:"UI-4384 AC2, AC3, edge1 · FR 8 (read on expand or CTA) · UI-4386"},
+  {id:"empty",name:"Empty",sub:"No recent notifications",fig:1,h:"Empty state",
+   li:["“No recent notifications”, 16/24 Medium, grey. Clear all is disabled (#ADA9A9)."],src:"Figma 16980:25907 · UI-4384 AC6"},
+  {g:"Loading — proposal"},
+  {id:"skeleton",name:"First load",sub:"skeleton in row geometry",h:"First open, no data yet",
+   li:["Three skeleton rows with the same height and dividers as real rows. Clear all is disabled.","If the response arrived before the drawer was opened, no skeleton is shown."],src:"UI-4970 · UI-1725"},
+  {id:"cached",name:"Reopen",sub:"cached list right away",h:"Reopening the drawer",
+   li:["The last list is shown right away, no skeleton or spinner. The one-minute poll refreshes it silently; a new notification appears at the top of its group without closing the drawer.","Looks the same as “List” — that is the requirement."],src:"UI-1725 · UI-4383 edge"},
+  {id:"more",name:"Loading on scroll",sub:"spinner at the end of the list",h:"Infinite scroll: next 10",
+   li:["Spinner at the end of the list inside the drawer; loaded rows stay in place.","Stops at total or 100, no end-of-list message."],src:"UI-4972 (decision 02-12)"},
+  {g:"Errors — proposal"},
+  {id:"moreErr",name:"Scroll load failed",sub:"Retry row at the end",h:"Next page failed to load",
+   li:["Last row of the list: “Couldn't load notifications.” and a Retry button in CTA style. Loaded rows stay."],src:"UI-4972"},
+  {id:"err",name:"First load failed",sub:"centered, like the empty state",h:"First load failed",
+   li:["Same block as the empty state (16/24 Medium, grey) plus a Try again button in CTA style. Clear all is disabled.","No error code (UI-4782)."],src:"UI-4972 (copy) · UI-4782"},
+  {id:"poll",name:"Poll failed",sub:"nothing changes",h:"Background poll returned 5xx / 429 / timeout",
+   li:["The drawer does not change: last list and last state of the bell dot. Next try is the regular poll in one minute."],src:"ADR 6 · UI-4970"},
+  {id:"offline",name:"Offline, cached",sub:"banner at the top of the drawer",h:"No network, list already loaded",
+   li:["Below the drawer title: a UI KIT alert (Warning) with a spinner: “No internet connection. Showing saved notifications.” The list stays; CTA and Dismiss are disabled.","When the network is back, the banner disappears and a request is sent at once."],src:"UI-3319 (reconnect copy) · proposal"},
+  {id:"offlineEmpty",name:"Offline, no cache",sub:"centered in the drawer",h:"No network before the first load",
+   li:["Centered block like the empty state: “No internet connection” and the hint “Trying to reconnect…”. Clear all is disabled."],src:"UI-3319 · proposal"},
+  {g:"Actions — proposal"},
+  {id:"removal",name:"Dismiss, X and Clear all",sub:"remove one or everything",h:"Removing notifications",
+   li:["One remove control per notification. With a CTA — Dismiss next to it. Without a CTA — X next to the time. Both do the same: DELETE /notification-center/{id}, the CTA is not run.",
+     "The row collapses and the rows below move up. If a group becomes empty, its title hides; if both are empty — “No recent notifications”, Clear all is disabled. The red dot on the bell is recalculated; removing an unread item also removes it from the count.",
+     "Clicking X or Dismiss does not expand the item and does not mark it read first. Keyboard focus moves to the next item.",
+     "Clear all: one click, no confirmation, no undo (the API has no restore). Removes both groups, including Important and the items not loaded yet — DELETE /notification-center clears the whole workspace. Rows fade out, the empty state appears, the bell dot goes out.",
+     "A notification that arrives during Clear all stays and shows up with the next poll. Failure of any removal: the rows come back and a banner appears — see “Dismiss / Clear all failed”."],
+   src:"UI-4384 AC4, AC5, AC6 · CORE-3847 · CORE-3294 edge · decision 02-12 (no confirmation)"},
+  {id:"remove",name:"Dismiss / Clear all failed",sub:"rollback + banner in the drawer",h:"Dismiss, mark read or Clear all failed",
+   li:["The row disappears at once. If the request fails, it comes back to its place with a short red highlight, and a UI KIT alert (Fail) “Something went wrong. Try again in a moment.” appears below the drawer title.","404 counts as success: the notification was already removed or read on another device."],src:"UI-4782 · CORE-3846/3847"},
+  {id:"rate",name:"429 on an action",sub:"rate-limit banner in the drawer",h:"Rate limit on a user action",
+   li:["Rollback as with an error, UI KIT alert (Warning) in the drawer: “Too many requests. Try again in a few minutes.” Copy from Global Error Mapping.","429 on the poll is never shown."],src:"CORE-3849 · BRD Global Error Mapping"},
+];
+
+let cur="list",width=1280;
+const $=s=>document.querySelector(s);
+/* Иконки — Material, как в UI KIT: notifications (Filled), expand_more и close (Round) */
+const bellSvg=`<svg width="20" height="20" viewBox="0 0 24 24" fill="#1D192B" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-1.29 1.29c-.63.63-.19 1.71.7 1.71h13.17c.89 0 1.34-1.08.71-1.71L18 16z"/></svg>`;
+const chevSvg=`<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.88 9.29 12 13.17 8.12 9.29a1 1 0 1 0-1.41 1.41l4.59 4.59a1 1 0 0 0 1.41 0l4.59-4.59a1 1 0 0 0 0-1.41c-.39-.38-1.03-.39-1.42 0z"/></svg>`;
+const xSvg=`<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.3 5.71a1 1 0 0 0-1.41 0L12 10.59 7.11 5.7A1 1 0 0 0 5.7 7.11L10.59 12 5.7 16.89a1 1 0 1 0 1.41 1.41L12 13.41l4.89 4.89a1 1 0 0 0 1.41-1.41L13.41 12l4.89-4.89c.38-.38.38-1.02 0-1.4z"/></svg>`;
+let drawerOpen=true;
+let ctaMode="always";
+
+function row(n,i,dis){
+  const d=dis?'disabled':'';
+  /* Правило: у уведомления с CTA удаление — Dismiss рядом с CTA, у остальных — X в шапке */
+  return `<div class="row${n.cta?' has-cta':''}" data-i="${i}" tabindex="0">${n.u?'<span class="dot"></span>':''}
+   <div class="hd"><span class="title">${n.t}</span><span class="meta"><time>${n.time}</time><button class="chev" aria-expanded="false" aria-label="Expand" tabindex="-1" hidden>${chevSvg}</button><button class="x" aria-label="Dismiss notification" data-tip="Dismiss" ${d}>${xSvg}</button></span></div>
+   <p class="clamp">${n.p}</p>${n.cta?`<div class="acts"><button class="b blue" ${d}>${n.cta}</button><button class="b red" ${d}>Dismiss</button></div>`:''}</div>`;
+}
+function groups({imp=IMP,oth=OTH,tail="",dis=false}={}){
+  return `<div class="sec">Important</div><div class="list">${imp.map((n,i)=>row(n,i,dis)).join("")}</div>
+   <div class="sec other">Other</div><div class="list">${oth.map((n,i)=>row(n,"o"+i,dis)).join("")}${tail}</div>`;
+}
+const skel=()=>`<div class="sec">Important</div><div class="list">${[0,1,2].map(()=>`<div class="skrow"><div class="sk" style="width:48%"></div><div class="sk" style="width:84%"></div><div class="sk" style="width:62%"></div></div>`).join("")}</div>`;
+function drawer(body,{clearOff=false,banner=""}={}){
+  return `<div class="drawer${drawerOpen?' open':''}" role="dialog" aria-label="Notifications" id="nc"><div class="d-head"><h3>Notifications</h3><button class="clear" ${clearOff?'disabled':''}>Clear all</button></div>${banner}<div class="d-body">${body}<div class="fade"></div></div></div>`;
+}
+function screen(dot){
+  const rows=["Profile 1|Chrome · Windows","Facebook ads 03|Stealthfox","Amazon EU|Chrome · macOS","Mobile 12|Android","Shopify test|Chrome","Google ads|Chrome · Linux","TikTok 07|Mobile","Marketplace 4|Chrome","Etsy shop|Chrome · Windows"]
+    .map(r=>{const[a,b]=r.split("|");return `<div class="trow"><b>${a}</b>${b}</div>`}).join("");
+  return `<div class="topbar"><div class="brand"><span class="logo">Multilogin</span><span class="vline"></span><span class="ws">My workspace ▾</span></div>
+   <div class="right"><div class="invite"></div><button class="ibtn${drawerOpen?' on':''}" title="Notifications" aria-haspopup="dialog" aria-controls="nc" aria-expanded="${drawerOpen}">${bellSvg}${dot?'<span class="reddot"></span>':''}</button><div class="profile"><i></i>▾</div></div></div>
+   <div class="content"><div class="side">${'<div></div>'.repeat(9)}</div><div class="table">${rows}</div></div>`;
+}
+const centerBlock=(msg,hint,btn)=>`<div class="center"><div class="msg">${msg}</div>${hint?`<div class="hint">${hint}</div>`:''}${btn?`<button class="b blue">${btn}</button>`:''}</div>`;
+const banner=(html,spin,warn)=>`<div class="banner${warn?' warn':''}"><i class="st"></i><div class="msg2">${spin?'<span class="spin"></span>':''}<span>${html}</span></div></div>`;
+
+function render(){
+  if($("#nav")) $("#nav").innerHTML=STATES.map(s=>s.g?`<div class="group-label">${s.g}</div>`:`<button class="state-btn ${s.id===cur?'active':''}" data-id="${s.id}">${s.name}<small>${s.sub}</small></button>`).join("");
+  document.querySelectorAll(".state-btn").forEach(b=>b.onclick=()=>{cur=b.dataset.id;render()});
+  const s=STATES.find(x=>x.id===cur);
+  if($("#note")) $("#note").innerHTML=`<h2>${s.h}<span class="tag ${s.fig?'figma':'prop'}">${s.fig?'in Figma':'proposal, built from design elements'}</span></h2><ul>${s.li.map(l=>`<li>${l}</li>`).join("")}</ul><div class="src">Source: ${s.src}</div>`;
+  let d,dot=true;
+  drawerOpen=cur!=="toggle";
+  switch(cur){
+    case "list": case "cached": case "poll": d=drawer(groups()); break;
+    case "empty": d=drawer(centerBlock("No recent notifications"),{clearOff:true}); dot=false; break;
+    case "skeleton": d=drawer(skel(),{clearOff:true}); break;
+    case "more": d=drawer(groups({oth:OTH.concat(OLDER_OTH),tail:`<div class="foot"><span class="spin"></span>Loading</div>`})); break;
+    case "moreErr": d=drawer(groups({oth:OTH.concat(OLDER_OTH),tail:`<div class="foot err"><span>Couldn't load notifications.</span><button class="b blue">Retry</button></div>`})); break;
+    case "err": d=drawer(centerBlock("Couldn't load notifications",null,"Try again"),{clearOff:true}); dot=false; break;
+    case "offline": d=drawer(groups({dis:true}),{clearOff:true,banner:banner("<b>No internet connection</b>Showing saved notifications. Trying to reconnect…",true,true)}); break;
+    case "offlineEmpty": d=drawer(centerBlock("No internet connection","Trying to reconnect…"),{clearOff:true}); dot=false; break;
+    case "remove": case "rate": d=drawer(groups()); break;
+    case "expand": d=drawer(groups({imp:IMP_LONG,oth:OTH_LONG})); break;
+    case "removal": case "toggle": d=drawer(groups()); break;
+  }
+  $("#app").innerHTML=screen(dot)+d;
+  $("#app").style.width=width+"px";
+  $("#app").classList.toggle("mode-exp",ctaMode==="expanded");
+  markCollapsible(); updateFade();
+  if(cur==="remove"||cur==="rate") animate(cur);
+}
+/* Открытие и закрытие drawer */
+function setDrawer(open){
+  drawerOpen=open;
+  const dr=document.querySelector("#app .drawer"), bell=document.querySelector("#app .ibtn");
+  if(!dr) return;
+  if(!open) document.querySelectorAll("#app .row.open").forEach(r=>setOpen(r,false));
+  dr.classList.toggle("open",open); bell.classList.toggle("on",open); bell.setAttribute("aria-expanded",open);
+  if(open) updateFade();
+}
+function updateFade(){
+  const b=document.querySelector("#app .d-body"); if(!b) return;
+  b.classList.toggle("at-end",b.scrollTop+b.clientHeight>=b.scrollHeight-2);
+}
+function showBellDot(){
+  const bell=document.querySelector("#app .ibtn"); if(!bell) return;
+  let rd=bell.querySelector(".reddot");
+  if(rd&&rd.classList.contains("out")){rd.remove();rd=null}
+  if(!rd) bell.insertAdjacentHTML("beforeend",'<span class="reddot"></span>');
+}
+/* Входящее уведомление во время работы: в открытом drawer — сверху своей группы, drawer не закрывается */
+let arrivals=0;
+function incoming(){
+  const body=document.querySelector("#app .d-body"); if(!body) return;
+  const n={u:1,t:"New browser core version",p:"Update to get the latest improvements.",time:"Now"};
+  if(!body.querySelector(".list")){
+    body.innerHTML=groups({imp:[],oth:[]})+'<div class="fade"></div>';
+    const c=document.querySelector("#app .clear"); if(c) c.disabled=false;
+  }
+  const lists=body.querySelectorAll(".list"), other=lists[lists.length-1];
+  other.insertAdjacentHTML("afterbegin",row(n,"n"+(arrivals++),false));
+  const r=other.firstElementChild; if(drawerOpen) r.classList.add("arrive");
+  afterChange(); markCollapsible(); showBellDot(); updateFade();
+}
+/* Раскрываемые — только те, чей текст не помещается в 2 строки */
+function markCollapsible(){
+  document.querySelectorAll("#app .row").forEach(r=>{
+    if(r.classList.contains("open")) return;
+    const p=r.querySelector("p"); if(!p) return;
+    const more=p.scrollHeight>p.clientHeight+1;
+    r.classList.toggle("collapsible",more);
+    const c=r.querySelector(".chev"); if(c) c.hidden=!more;
+  });
+}
+function markRead(r){
+  const dt=r.querySelector(".dot"); if(dt) dt.remove();
+  if(!document.querySelector("#app .drawer .dot")) hideBellDot();
+}
+function setOpen(r,open){
+  const p=r.querySelector("p"), c=r.querySelector(".chev");
+  if(open){
+    const h0=p.clientHeight; p.classList.remove("clamp");
+    const h1=p.scrollHeight; p.style.maxHeight=h0+"px"; p.offsetHeight; p.style.maxHeight=h1+"px";
+    p.addEventListener("transitionend",()=>{if(r.classList.contains("open")) p.style.maxHeight="none"},{once:true});
+  }else{
+    p.style.maxHeight=p.scrollHeight+"px"; p.offsetHeight; p.style.maxHeight="40px";
+    p.addEventListener("transitionend",()=>{if(!r.classList.contains("open")){p.classList.add("clamp");p.style.maxHeight=""}},{once:true});
+  }
+  r.classList.toggle("open",open);
+  if(c){c.setAttribute("aria-expanded",open);c.setAttribute("aria-label",open?"Collapse":"Expand")}
+}
+function activate(r){
+  if(r.classList.contains("collapsible")){
+    const open=!r.classList.contains("open");
+    if(open) document.querySelectorAll("#app .row.open").forEach(o=>{if(o!==r) setOpen(o,false)});
+    setOpen(r,open);
+    if(open) markRead(r);
+  } else markRead(r);
+}
+/* Dismiss / X: строка схлопывается, соседние подъезжают; пустая секция прячет заголовок; пусто везде — empty state */
+function removeRow(r){
+  if(r.classList.contains("removing")) return;
+  const next=r.nextElementSibling&&r.nextElementSibling.classList.contains("row")?r.nextElementSibling:null;
+  /* Последнее уведомление не схлопываем: оно гаснет, и drawer сразу перетекает в empty state без провала по высоте */
+  if(document.querySelectorAll("#app .d-body .row:not(.removing)").length===1){
+    r.classList.add("removing"); Object.assign(r.style,{transition:"opacity .2s ease,transform .2s ease",opacity:"0",transform:"translateX(12px)"});
+    const secs=document.querySelectorAll("#app .d-body .sec"); secs.forEach(s=>{s.style.transition="opacity .2s ease";s.style.opacity="0"});
+    setTimeout(()=>{const c=document.querySelector("#app .clear"); showEmpty(); if(c) c.focus()},reduced()?0:200);
+    return;
+  }
+  r.style.height=r.offsetHeight+"px"; r.classList.add("removing"); r.offsetHeight;
+  Object.assign(r.style,{height:"0px",paddingTop:"0",paddingBottom:"0",opacity:"0",borderBottomWidth:"0"});
+  setTimeout(()=>{const f=r.contains(document.activeElement); r.remove(); afterChange(); if(f&&next) next.focus()},220);
+}
+function afterChange(){
+  document.querySelectorAll("#app .list").forEach(l=>{const s=l.previousElementSibling; if(s&&s.classList.contains("sec")) s.style.display=l.querySelector(".row")?"":"none"});
+  const other=document.querySelector("#app .sec.other"); if(other) other.style.marginTop=document.querySelector("#app .sec:not(.other)").style.display==="none"?"0":"";
+  if(!document.querySelector("#app .d-body .row")) showEmpty();
+  if(!document.querySelector("#app .drawer .dot")) hideBellDot();
+}
+const reduced=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+function hideBellDot(){
+  const rd=document.querySelector("#app .reddot"); if(!rd||rd.classList.contains("out")) return;
+  if(reduced()){rd.remove();return}
+  rd.classList.add("out"); rd.addEventListener("animationend",()=>rd.remove(),{once:true});
+}
+/* Высота body плавно переходит от списка к empty state, empty state проявляется */
+function showEmpty(){
+  const body=document.querySelector("#app .d-body"); if(!body) return;
+  const c=document.querySelector("#app .clear"); if(c) c.disabled=true;
+  hideBellDot();
+  const h0=body.getBoundingClientRect().height;
+  body.classList.remove("clearing"); body.innerHTML=centerBlock("No recent notifications");
+  if(reduced()) return;
+  body.querySelector(".center").classList.add("appear");
+  const h1=body.getBoundingClientRect().height; /* естественная высота empty state, до фиксации */
+  body.style.height=h0+"px"; body.classList.add("shrinking"); body.offsetHeight; body.style.height=h1+"px";
+  const done=()=>{body.classList.remove("shrinking"); body.style.height=""};
+  body.addEventListener("transitionend",e=>{if(e.target===body) done()},{once:true});
+  setTimeout(done,450);
+}
+/* Clear all: строки уходят каскадом сверху вниз, затем сжатие к empty state */
+function clearAll(){
+  const body=document.querySelector("#app .d-body"); if(!body||!body.querySelector(".row")||body.classList.contains("clearing")) return;
+  const c=document.querySelector("#app .clear"); if(c) c.disabled=true;
+  if(reduced()){showEmpty();return}
+  const items=[...body.querySelectorAll(".sec,.row,.foot")].filter(el=>el.getBoundingClientRect().bottom>body.getBoundingClientRect().top&&el.getBoundingClientRect().top<body.getBoundingClientRect().bottom);
+  const step=Math.min(35,180/Math.max(items.length,1));
+  items.forEach((el,i)=>el.style.transitionDelay=(i*step)+"ms");
+  body.classList.add("clearing");
+  setTimeout(showEmpty,220+items.length*step);
+}
+function initApp(){
+  const app=$("#app");
+  app.addEventListener("click",e=>{
+    if(e.target.closest(".ibtn")){ setDrawer(!drawerOpen); return; }
+    if(!e.target.closest(".drawer")){ if(drawerOpen) setDrawer(false); return; }
+    const c=e.target.closest(".clear"); if(c){ if(!c.disabled) clearAll(); return; }
+    const r=e.target.closest(".row"); if(!r) return;
+    const x=e.target.closest(".x"); if(x){ if(!x.disabled) removeRow(r); return; }
+    const b=e.target.closest(".b");
+    if(b){ if(b.disabled) return;
+      if(b.classList.contains("red")) removeRow(r); else markRead(r);
+      return; }
+    activate(r);
+  });
+  app.addEventListener("scroll",e=>{if(e.target.classList&&e.target.classList.contains("d-body")) updateFade()},true);
+  document.addEventListener("keydown",e=>{
+    if(e.key==="Escape"&&drawerOpen&&document.querySelector("#app .drawer")){setDrawer(false);const b=document.querySelector("#app .ibtn");if(b)b.focus()}
+  });
+  app.addEventListener("keydown",e=>{
+    const r=e.target.classList&&e.target.classList.contains("row")?e.target:null;
+    if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();activate(r)}
+  });
+}
+function animate(kind){
+  const el=$('#app .row[data-i="1"]'); if(!el) return;
+  setTimeout(()=>el.classList.add("gone"),600);
+  setTimeout(()=>{
+    el.classList.remove("gone"); el.classList.add("back");
+    const html=kind==="rate"?"<b>Too many requests</b>Try again in a few minutes.":"<b>Something went wrong</b>Try again in a moment.";
+    $("#app .d-head").insertAdjacentHTML("afterend",banner(html,false,kind==="rate"));
+  },1600);
+}
+$("#w").oninput=e=>{width=+e.target.value;$("#wv").textContent=width;$("#app").style.width=width+"px";markCollapsible()};
+$("#replay").onclick=render;
+$("#incoming").onclick=incoming;
+$("#cta").onchange=e=>{ctaMode=e.target.value;$("#app").classList.toggle("mode-exp",ctaMode==="expanded")};
+const qp=new URLSearchParams(location.search);
+if(qp.get("capture")){ /* ?capture=<state id>: only the app screen, for screenshots */
+  cur=qp.get("capture"); width=+(qp.get("w")||1280);
+  document.body.innerHTML='<div class="app" id="app" style="border:none;border-radius:0;height:760px"></div>';
+  document.body.style.background="#fff"; ctaMode=qp.get("cta")||"always"; initApp(); render();
+} else {
+  width=Math.max(360,Math.min(1280,Math.floor($(".stage").clientWidth/10)*10));
+  $("#w").value=width;$("#wv").textContent=width;
+  initApp(); render();
+}
+</script>
+</body>
+</html>

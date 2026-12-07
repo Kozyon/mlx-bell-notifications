@@ -1,0 +1,16 @@
+# Bell notifications: notification drawer
+
+HTML prototype of the notification drawer in Multilogin X. The bell in the top bar opens a panel with Important and Other notifications
+
+Live page: https://kozyon.github.io/mlx-bell-notifications/
+
+## What it shows
+
+- Open and close: the bell opens the drawer below the top bar, a second click, a click outside or Esc closes it. A new notification can arrive while the drawer is open or closed
+- Collapsed and expanded items: the text is clipped to 2 lines, a click expands the item and marks it read
+- Remove: Dismiss next to the CTA, X on items without a CTA, Clear all with a smooth move to the empty state
+- Loading, error and offline states, a failed removal and a rate limit
+
+The left column switches the state. The toolbar changes the window width, where the CTA is shown and sends a new notification
+
+Visuals follow Figma › Notification center and UI KIT 2025. States marked "proposal" are not in Figma yet. Notification texts are sample data
